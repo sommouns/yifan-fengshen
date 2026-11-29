@@ -89,7 +89,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <span className="font-display text-base min-[680px]:text-lg lg:text-xl font-bold tracking-wider text-primary whitespace-nowrap">
                       一饭封神
                     </span>
-                    <span className="hidden sm:inline-block text-[10px] px-1.5 py-0.5 rounded seal-stamp font-medium whitespace-nowrap">
+                    <span className="hidden xl:inline-block text-[10px] px-1.5 py-0.5 rounded seal-stamp font-medium whitespace-nowrap">
                       一二季全录
                     </span>
                   </div>
@@ -132,8 +132,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="flex items-center gap-1.5 p-2 min-[680px]:px-3 min-[680px]:py-1.5 rounded-full text-xs text-secondary hover:text-primary border border-[#C9A25B]/20 hover:border-[#C9A25B]/45 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Search className="w-4 h-4 min-[680px]:w-3.5 min-[680px]:h-3.5 text-[#C9A25B]" />
-                <span className="hidden min-[680px]:inline">搜索</span>
-                <kbd className="hidden lg:inline text-[10px] px-1 rounded bg-[#C9A25B]/15 text-[#C9A25B] font-num">
+                <span className="hidden xl:inline">搜索</span>
+                <kbd className="hidden xl:inline text-[10px] px-1 rounded bg-[#C9A25B]/15 text-[#C9A25B] font-num">
                   /
                 </kbd>
               </button>

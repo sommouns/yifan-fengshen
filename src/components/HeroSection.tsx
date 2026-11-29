@@ -104,7 +104,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
 
           {/* Right: Dual Season Champion Spotlight Cards */}
-          <div className="min-[680px]:col-span-6 lg:col-span-5 grid grid-cols-1 gap-3">
+          <div className="min-[680px]:col-span-6 lg:col-span-5 flex flex-col gap-3 min-w-0">
             {/* S1 Champion Card */}
             <button
               onClick={() => onOpenDish('s1-17')}
@@ -164,7 +164,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </button>
 
             {/* Judges Row */}
-            <div className="sm:col-span-2 lg:col-span-1 surface-card rounded-xl px-4 py-3 space-y-2">
+            <div className="surface-card rounded-xl px-4 py-3 space-y-2">
               <div className="text-[11px] text-muted tracking-wider">三大核心评审维度</div>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-secondary">
                 <span className="whitespace-nowrap">

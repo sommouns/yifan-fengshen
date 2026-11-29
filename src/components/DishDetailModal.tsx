@@ -143,7 +143,7 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto">
           {/* Editorial Hero Image (balanced height for mobile & square foldable inner screens) */}
-          <div className="relative h-56 min-[680px]:h-64 lg:h-80 bg-[#14110E]">
+          <div className="relative h-64 min-[680px]:h-68 lg:h-80 bg-[#14110E]">
             <img
               src={activeHeroImage}
               alt={dish.name}
@@ -152,8 +152,8 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({
             <div className="absolute inset-0 bg-gradient-to-t from-[#171411] via-[#171411]/45 to-black/25 [.light_&]:from-[#FFFDF9] [.light_&]:via-[#FFFDF9]/35" />
 
             {/* Dual-View Switcher: Original Show Frame vs AI Studio Recreation */}
-            <div className="absolute top-4 left-5 right-5 sm:left-8 sm:right-8 flex flex-wrap items-center justify-between gap-2 z-10">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#0C0B0A]/75 backdrop-blur-md text-white/90 border border-white/15">
+            <div className="absolute top-3 left-4 right-4 sm:top-4 sm:left-8 sm:right-8 flex items-center justify-end sm:justify-between gap-2 z-10">
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#0C0B0A]/75 backdrop-blur-md text-white/90 border border-white/15">
                 {imageMode === 'original' && dish.originalImage ? (
                   <>
                     <Camera className="w-3 h-3 text-emerald-300" />
@@ -168,28 +168,28 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({
               </span>
 
               {dish.originalImage && dish.aiImage && (
-                <div className="inline-flex items-center p-0.5 rounded-full bg-[#0C0B0A]/80 backdrop-blur-md border border-[#C9A25B]/40 shadow-lg">
+                <div className="inline-flex items-center p-0.5 rounded-full bg-[#0C0B0A]/82 backdrop-blur-md border border-[#C9A25B]/40 shadow-lg">
                   <button
                     onClick={() => setImageMode('original')}
-                    className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer ${
+                    className={`inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer ${
                       imageMode === 'original'
                         ? 'bg-emerald-600 text-white shadow'
                         : 'text-white/75 hover:text-white'
                     }`}
                   >
                     <Camera className="w-3 h-3" />
-                    <span>节目原图实拍</span>
+                    <span>节目原图</span>
                   </button>
                   <button
                     onClick={() => setImageMode('ai')}
-                    className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer ${
+                    className={`inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer ${
                       imageMode === 'ai'
                         ? 'bg-[#C9A25B] text-[#0C0B0A] shadow'
                         : 'text-white/75 hover:text-white'
                     }`}
                   >
                     <Sparkles className="w-3 h-3" />
-                    <span>AI 复刻大片</span>
+                    <span>AI 复刻</span>
                   </button>
                 </div>
               )}
