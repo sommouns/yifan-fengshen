@@ -1,5 +1,5 @@
 import React from 'react'
-import { Swords, Crown, Sparkles, ArrowRight } from 'lucide-react'
+import { Crown, Sparkles, ArrowRight } from 'lucide-react'
 import { Duel } from '../types/culinary'
 import { getChefById, getDishById } from '../data'
 
@@ -11,16 +11,16 @@ interface DuelsViewProps {
 export const DuelsView: React.FC<DuelsViewProps> = ({ duels, onOpenDish }) => {
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      <div className="space-y-2">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs seal-stamp">
-          <Swords className="w-3.5 h-3.5" />
-          棋局名场面 · 巅峰对决复盘
-        </span>
-        <h2 className="font-display text-3xl sm:text-4xl font-bold text-primary">
-          新老交锋 · 一二季 {duels.length} 大封神对局
+      <div className="space-y-2.5 pb-6 border-b border-[#D4AF6A]/15">
+        <div className="flex items-center gap-2.5 text-[11px] tracking-[0.24em] uppercase text-[#D4AF6A] [.light_&]:text-[#825E1F]">
+          <span className="w-6 h-px bg-[#D4AF6A]/60" />
+          <span>HEAD-TO-HEAD DUELS · 棋局复盘</span>
+        </div>
+        <h2 className="font-display text-3xl sm:text-4xl font-bold text-primary tracking-wider">
+          巅峰对决 · {duels.length} 大封神名局
         </h2>
-        <p className="text-sm text-secondary max-w-2xl">
-          深度复盘第一季脑花之战、老北京豆汁3:0零封局、广西沙虫、宁夏滩羊、新疆奶皮子、鸡蛋终局，以及第二季川粤宗师破局、古法宫保鸡丁与七旬泰斗麻婆豆腐夺冠封神局。点击任意作品即可直达详录食谱。
+        <p className="text-xs sm:text-sm text-secondary max-w-xl leading-relaxed">
+          点击任意一道对局作品，即可直达精准克重配料表与保姆级复刻工艺详录。
         </p>
       </div>
 

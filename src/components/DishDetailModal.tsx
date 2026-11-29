@@ -53,15 +53,13 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({
   const [servings, setServings] = useState(dish.baseServings)
   const [checkedIngredients, setCheckedIngredients] = useState<Record<string, boolean>>({})
   const [addedToast, setAddedToast] = useState(false)
-  const [imageMode, setImageMode] = useState<'original' | 'ai'>(
-    dish.originalImage ? 'original' : 'ai'
-  )
+  const [imageMode, setImageMode] = useState<'original' | 'ai'>('ai')
 
   useEffect(() => {
     setServings(dish.baseServings)
     setCheckedIngredients({})
-    setImageMode(dish.originalImage ? 'original' : 'ai')
-  }, [dish.id, dish.baseServings, dish.originalImage])
+    setImageMode('ai')
+  }, [dish.id, dish.baseServings])
 
   const activeHeroImage =
     imageMode === 'original' && dish.originalImage ? dish.originalImage : dish.aiImage ?? dish.image

@@ -33,8 +33,9 @@ export function assetUrl(path: string): string {
 }
 
 /**
- * Enrich dishes so verified authentic Tencent Video broadcast stills take priority
- * as `image`, while keeping clean AI studio recreations in `aiImage` for dual-view comparison.
+ * Default `image` to cohesive black-gold studio photography (`aiImage`) for a unified
+ * fine-dining gallery aesthetic, while preserving all 24 verified Tencent Video broadcast
+ * frames in `originalImage` for one-click toggling in both the gallery and recipe modal.
  */
 export const DISHES: Dish[] = RAW_DISHES.map((dish) => {
   const aiResolved = assetUrl(dish.image)
@@ -49,7 +50,7 @@ export const DISHES: Dish[] = RAW_DISHES.map((dish) => {
   const origResolved = assetUrl(orig.url)
   return {
     ...dish,
-    image: origResolved,
+    image: aiResolved,
     originalImage: origResolved,
     aiImage: aiResolved,
     originalSource: orig.source,

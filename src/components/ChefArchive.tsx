@@ -33,16 +33,17 @@ export const ChefArchive: React.FC<ChefArchiveProps> = ({
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 text-xs seal-stamp px-3 py-1 rounded-full">
-            楚河汉界 · 象棋阵营图鉴
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-[#D4AF6A]/15">
+        <div className="space-y-2.5">
+          <div className="flex items-center gap-2.5 text-[11px] tracking-[0.24em] uppercase text-[#D4AF6A] [.light_&]:text-[#825E1F]">
+            <span className="w-6 h-px bg-[#D4AF6A]/60" />
+            <span>CHEF ARCHIVE · 红帅大厨 × 黑卒小厨</span>
           </div>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-primary">
-            百厨棋局 · 红帅大厨 × 黑卒小厨
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-primary tracking-wider">
+            百厨棋局
           </h2>
-          <p className="text-sm text-secondary max-w-2xl">
-            灵感源自《一饭封神》中国象棋赛制：红方为米其林/黑珍珠殿堂名厨（大厨），黑方为卧虎藏龙的新锐与民间高手（小厨）。点击任意厨师查阅其代表作与完整复刻菜谱。
+          <p className="text-xs sm:text-sm text-secondary max-w-xl leading-relaxed">
+            红方殿堂名厨与黑方民间新锐，点击任意主厨卡片查阅完整档案与代表作复刻食谱。
           </p>
         </div>
 
@@ -81,8 +82,8 @@ export const ChefArchive: React.FC<ChefArchiveProps> = ({
         </div>
       </div>
 
-      {/* Chef Cards Grid (2 crease-safe columns on Foldable >=680px, 3 on Desktop) */}
-      <div className="grid grid-cols-1 min-[680px]:grid-cols-2 lg:grid-cols-3 gap-5 min-[680px]:gap-7 lg:gap-5">
+      {/* Spacious Michelin Chef Cards Grid */}
+      <div className="grid grid-cols-1 min-[680px]:grid-cols-2 lg:grid-cols-3 gap-6 min-[680px]:gap-7">
         {filteredChefs.map((chef) => {
           const dishes = getDishesByChef(chef.id)
           const isMaster = chef.faction === '大厨'
@@ -91,106 +92,78 @@ export const ChefArchive: React.FC<ChefArchiveProps> = ({
             <div
               key={chef.id}
               onClick={() => onSelectChef(chef.id)}
-              className="group surface-card rounded-2xl p-5 hover:border-[#C9A25B]/55 transition-all flex flex-col justify-between gap-4 cursor-pointer"
+              className="group surface-card rounded-2xl p-6 hover:border-[#D4AF6A]/48 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between gap-5 cursor-pointer"
             >
-              <div className="space-y-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3.5">
-                    {chef.avatar ? (
-                      <div className="relative w-16 h-16 shrink-0">
-                        <img
-                          src={chef.avatar}
-                          alt={chef.name}
-                          loading="lazy"
-                          className={`w-16 h-16 rounded-2xl object-cover ring-1 group-hover:scale-105 transition-transform duration-500 ${
-                            chef.avatarPosition === 'top' ? 'object-top' : 'object-center'
-                          } ${
-                            isMaster ? 'ring-[#B8332A]/65' : 'ring-[#C9A25B]/55'
-                          }`}
-                        />
-                        <span
-                          className={`absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full flex items-center justify-center font-display text-xs font-bold shadow ${
-                            isMaster ? 'chess-piece-red' : 'chess-piece-black'
-                          }`}
-                        >
-                          {chef.chessPiece}
-                        </span>
-                      </div>
-                    ) : (
-                      <div
-                        className={`w-14 h-14 rounded-full flex items-center justify-center font-display text-2xl font-bold shrink-0 group-hover:scale-105 transition-transform ${
+              <div className="space-y-4">
+                <div className="flex items-center gap-4">
+                  {chef.avatar ? (
+                    <div className="relative w-16 h-16 shrink-0">
+                      <img
+                        src={chef.avatar}
+                        alt={chef.name}
+                        loading="lazy"
+                        className={`w-16 h-16 rounded-2xl object-cover ring-1 group-hover:scale-105 transition-transform duration-500 ${
+                          chef.avatarPosition === 'top' ? 'object-top' : 'object-center'
+                        } ${
+                          isMaster ? 'ring-[#C84038]/55' : 'ring-[#D4AF6A]/45'
+                        }`}
+                      />
+                      <span
+                        className={`absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full flex items-center justify-center font-display text-xs font-bold shadow ${
                           isMaster ? 'chess-piece-red' : 'chess-piece-black'
                         }`}
                       >
                         {chef.chessPiece}
-                      </div>
-                    )}
-                    <div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-display text-xl font-bold text-primary group-hover:text-[#E4C88E] [.light_&]:group-hover:text-[#8A6522] transition-colors">
-                          {chef.name}
-                        </h3>
-                        {chef.nickname && (
-                          <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#C9A25B]/12 text-[#C9A25B] [.light_&]:text-[#8A6522]">
-                            {chef.nickname}
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-xs text-muted flex items-center gap-1 mt-1">
-                        <MapPin className="w-3 h-3 text-[#C9A25B]" />
-                        <span>
-                          {chef.city} · {chef.restaurant}
+                      </span>
+                    </div>
+                  ) : (
+                    <div
+                      className={`w-16 h-16 rounded-2xl flex items-center justify-center font-display text-2xl font-bold shrink-0 group-hover:scale-105 transition-transform ${
+                        isMaster ? 'chess-piece-red' : 'chess-piece-black'
+                      }`}
+                    >
+                      {chef.chessPiece}
+                    </div>
+                  )}
+
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="text-[10px] tracking-[0.14em] uppercase text-[#D4AF6A] [.light_&]:text-[#825E1F]">
+                      {chef.season === 1 ? 'S1' : 'S2'} · {chef.rankBadge}
+                    </div>
+                    <h3 className="font-display text-xl font-semibold text-primary group-hover:text-[#EBD2A0] [.light_&]:group-hover:text-[#825E1F] transition-colors truncate">
+                      {chef.name}
+                      {chef.nickname && (
+                        <span className="ml-1.5 text-xs font-sans font-normal text-muted">
+                          {chef.nickname}
                         </span>
-                      </div>
+                      )}
+                    </h3>
+                    <div className="text-xs text-muted flex items-center gap-1 truncate">
+                      <MapPin className="w-3 h-3 text-[#D4AF6A]/70 shrink-0" />
+                      <span className="truncate">
+                        {chef.city} · {chef.restaurant}
+                      </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5">
-                  <span
-                    className={`text-[11px] px-2 py-0.5 rounded font-medium ${
-                      isMaster ? 'seal-stamp' : 'gold-stamp'
-                    }`}
-                  >
-                    {chef.season === 1 ? '第一季' : '第二季'} · {chef.faction}
-                  </span>
-                  <span className="text-[11px] px-2 py-0.5 rounded bg-[#C9A25B]/15 text-[#E4C88E] [.light_&]:text-[#8A6522] font-medium">
-                    {chef.rankBadge}
-                  </span>
-                </div>
-
-                <p className="text-xs text-secondary leading-relaxed line-clamp-3">{chef.bio}</p>
-
-                <blockquote className="text-xs italic text-muted border-l-2 border-[#C9A25B]/40 pl-3 py-0.5 line-clamp-2">
+                <blockquote className="text-xs italic text-secondary border-l border-[#D4AF6A]/35 pl-3.5 py-0.5 line-clamp-2 leading-relaxed">
                   “{chef.philosophy}”
                 </blockquote>
               </div>
 
-              {/* Linked Dishes */}
-              <div className="pt-3 border-t border-[#C9A25B]/12 space-y-2">
-                <div className="text-[11px] text-muted flex items-center justify-between">
-                  <span className="flex items-center gap-1">
-                    <UtensilsCrossed className="w-3 h-3 text-[#C9A25B]" />
-                    本馆收录代表作 ({dishes.length})
+              {/* Clean Footer: Dish Count + Direct Links */}
+              <div className="pt-4 border-t border-[#D4AF6A]/10 flex items-center justify-between gap-2 text-xs">
+                <span className="text-muted flex items-center gap-1.5 truncate">
+                  <UtensilsCrossed className="w-3.5 h-3.5 text-[#D4AF6A]/80 shrink-0" />
+                  <span className="truncate">
+                    {dishes[0]?.name ?? '代表作'}
+                    {dishes.length > 1 ? ` 等 ${dishes.length} 道` : ''}
                   </span>
-                  <span className="text-[#C9A25B] group-hover:translate-x-0.5 transition-transform">
-                    完整档案 →
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {dishes.map((d) => (
-                    <button
-                      key={d.id}
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onOpenDish(d.id)
-                      }}
-                      className="text-xs px-2.5 py-1 rounded-lg bg-[#0E0C0A]/70 [.light_&]:bg-[#EFE7D8] hover:bg-[#C9A25B]/20 border border-[#C9A25B]/20 text-primary transition-colors cursor-pointer truncate max-w-full"
-                    >
-                      {d.name}
-                    </button>
-                  ))}
-                </div>
+                </span>
+                <span className="shrink-0 text-[#D4AF6A] group-hover:translate-x-0.5 transition-transform">
+                  档案 →
+                </span>
               </div>
             </div>
           )

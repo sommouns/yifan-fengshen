@@ -3,13 +3,12 @@ import {
   Search,
   Clock,
   Heart,
-  Flame,
   SlidersHorizontal,
   X,
   Sparkles,
   Dices,
-  ArrowUpDown,
   Camera,
+  ArrowRight,
 } from 'lucide-react'
 import {
   CuisineType,
@@ -86,13 +85,14 @@ export const DishCatalog: React.FC<DishCatalogProps> = ({
   searchInputRef,
 }) => {
   const [sortMode, setSortMode] = useState<SortMode>('default')
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
+  const [drawerOpen, setDrawerOpen] = useState(false)
 
   const activeAdvancedFilterCount =
     (filters.episode !== 'all' ? 1 : 0) +
     (filters.faction !== 'all' ? 1 : 0) +
     (filters.cuisine !== 'all' ? 1 : 0) +
-    (filters.difficulty !== 'all' ? 1 : 0)
+    (filters.difficulty !== 'all' ? 1 : 0) +
+    (sortMode !== 'default' ? 1 : 0)
 
   const filteredDishes = useMemo(() => {
     const q = filters.search.trim().toLowerCase()
@@ -154,395 +154,374 @@ export const DishCatalog: React.FC<DishCatalogProps> = ({
     filters.onlyOriginals
 
   return (
-    <section id="dish-catalog" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-      {/* Multi-dimensional Filter Console */}
-      <div className="surface-card rounded-2xl p-3.5 sm:p-5 mb-6 sm:mb-8 space-y-3.5 sm:space-y-4">
-        <div className="flex flex-col min-[680px]:flex-row gap-2.5 sm:gap-3 items-stretch min-[680px]:items-center justify-between">
-          {/* Search Bar + Mobile Filter Toggle */}
-          <div className="flex items-center gap-2 flex-1 max-w-xl">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 text-[#C9A25B] absolute left-3.5 top-1/2 -translate-y-1/2" />
+    <section id="dish-catalog" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-14">
+      {/* Minimalist Fine-Dining Concierge Bar (70% less visual clutter!) */}
+      <div className="mb-10 space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[#D4AF6A]/15">
+          {/* Season Minimal Underline Tabs */}
+          <div className="flex items-center gap-6 overflow-x-auto no-scrollbar">
+            {(
+              [
+                { id: 'all', label: `全两季典藏`, count: dishes.length },
+                { id: 1, label: '第一季', count: 40 },
+                { id: 2, label: '第二季', count: 40 },
+              ] as const
+            ).map((s) => {
+              const active = filters.season === s.id
+              return (
+                <button
+                  key={String(s.id)}
+                  onClick={() => onChangeFilters({ season: s.id })}
+                  className={`relative pb-2 text-sm sm:text-base font-display tracking-wider whitespace-nowrap transition-colors cursor-pointer ${
+                    active
+                      ? 'text-[#EBD2A0] [.light_&]:text-[#825E1F] font-semibold'
+                      : 'text-muted hover:text-primary'
+                  }`}
+                >
+                  <span>{s.label}</span>
+                  <span className="ml-1.5 font-num text-[11px] opacity-65">{s.count}</span>
+                  {active && (
+                    <span className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-[#D4AF6A] to-transparent" />
+                  )}
+                </button>
+              )
+            })}
+          </div>
+
+          {/* Right Controls: Minimal Search + Visual Mode + Filter Drawer + Random */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="relative flex-1 sm:flex-initial sm:w-64">
+              <Search className="w-3.5 h-3.5 text-[#D4AF6A]/80 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 ref={searchInputRef}
                 type="text"
                 value={filters.search}
                 onChange={(e) => onChangeFilters({ search: e.target.value })}
-                placeholder="搜菜名、厨师、食材或餐厅…"
-                className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-[#0E0C0A]/75 [.light_&]:bg-[#F5EFE6] border border-[#C9A25B]/25 focus:border-[#C9A25B] focus:outline-none text-sm text-primary placeholder:text-muted transition-colors"
+                placeholder="搜菜名、主厨或食材…"
+                className="w-full pl-9 pr-8 py-2 rounded-full bg-[#110F0D]/90 [.light_&]:bg-[#EFE8DB] border border-[#D4AF6A]/20 focus:border-[#D4AF6A]/65 focus:outline-none text-xs sm:text-sm text-primary placeholder:text-muted transition-colors"
               />
               {filters.search && (
                 <button
                   onClick={() => onChangeFilters({ search: '' })}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-primary cursor-pointer"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
 
+            {/* Visual Mode Pill: Michelin Dark-Gold Studio vs Broadcast Originals */}
             <button
-              onClick={() => setMobileFiltersOpen((v) => !v)}
-              className={`min-[680px]:hidden shrink-0 inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
-                mobileFiltersOpen || activeAdvancedFilterCount > 0
-                  ? 'border-[#C9A25B] bg-[#C9A25B]/20 text-[#E4C88E] [.light_&]:text-[#8A6522]'
-                  : 'border-[#C9A25B]/25 bg-[#0E0C0A]/70 [.light_&]:bg-[#EBE3D5] text-secondary'
+              onClick={() => onChangeFilters({ onlyOriginals: !filters.onlyOriginals })}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs tracking-wide border transition-all cursor-pointer whitespace-nowrap ${
+                filters.onlyOriginals
+                  ? 'bg-[#D4AF6A]/18 border-[#D4AF6A]/70 text-[#EBD2A0] [.light_&]:text-[#825E1F] font-medium'
+                  : 'border-[#D4AF6A]/20 text-secondary hover:text-primary hover:border-[#D4AF6A]/45'
+              }`}
+              title="切换展示腾讯视频《一饭封神》正片实拍原图菜品"
+            >
+              <Camera className="w-3.5 h-3.5 text-[#D4AF6A]" />
+              <span>{filters.onlyOriginals ? `节目原图 (${ORIGINAL_DISH_COUNT})` : '节目原图'}</span>
+            </button>
+
+            {/* Collapsible Filter Drawer Button */}
+            <button
+              onClick={() => setDrawerOpen((v) => !v)}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs tracking-wide border transition-all cursor-pointer whitespace-nowrap ${
+                drawerOpen || activeAdvancedFilterCount > 0
+                  ? 'bg-[#D4AF6A]/15 border-[#D4AF6A]/65 text-[#EBD2A0] [.light_&]:text-[#825E1F] font-medium'
+                  : 'border-[#D4AF6A]/20 text-secondary hover:text-primary hover:border-[#D4AF6A]/45'
               }`}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>筛选</span>
               {activeAdvancedFilterCount > 0 && (
-                <span className="min-w-4 h-4 px-1 rounded-full bg-[#C9A25B] text-[#0C0B0A] text-[10px] font-num font-bold flex items-center justify-center">
+                <span className="min-w-4 h-4 px-1 rounded-full bg-[#D4AF6A] text-[#070605] text-[10px] font-num font-bold flex items-center justify-center">
                   {activeAdvancedFilterCount}
                 </span>
               )}
             </button>
-          </div>
-
-          {/* Season Switcher + Faction */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-            <div className="flex items-center shrink-0 rounded-xl p-1 bg-[#0E0C0A]/70 [.light_&]:bg-[#EBE3D5] border border-[#C9A25B]/20">
-              {(
-                [
-                  { id: 'all', label: `全两季 (${dishes.length})` },
-                  { id: 1, label: '第一季 (40)' },
-                  { id: 2, label: '第二季 (40)' },
-                ] as const
-              ).map((s) => (
-                <button
-                  key={String(s.id)}
-                  onClick={() => onChangeFilters({ season: s.id })}
-                  className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
-                    filters.season === s.id
-                      ? 'bg-[#C9A25B] text-[#0C0B0A] shadow'
-                      : 'text-secondary hover:text-primary'
-                  }`}
-                >
-                  {s.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="hidden min-[680px]:flex items-center shrink-0 rounded-xl p-1 bg-[#0E0C0A]/70 [.light_&]:bg-[#EBE3D5] border border-[#C9A25B]/20">
-              {(['all', '大厨', '小厨'] as const).map((f) => (
-                <button
-                  key={f}
-                  onClick={() => onChangeFilters({ faction: f })}
-                  className={`px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
-                    filters.faction === f
-                      ? f === '大厨'
-                        ? 'bg-[#B8332A] text-white'
-                        : 'bg-[#C9A25B] text-[#0C0B0A]'
-                      : 'text-secondary hover:text-primary'
-                  }`}
-                >
-                  {f === 'all' ? '全阵营' : f === '大厨' ? '红帅·大厨' : '黑卒·小厨'}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Advanced Filter Rows (Always visible on Foldable >=680px & Desktop; collapsible on narrow mobile) */}
-        <div className={`${mobileFiltersOpen ? 'block' : 'hidden'} min-[680px]:block space-y-3`}>
-          {/* Mobile-only Faction Row inside collapsible drawer */}
-          <div className="min-[680px]:hidden flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#C9A25B]/12">
-            <span className="text-xs text-muted mr-1">阵营：</span>
-            {(['all', '大厨', '小厨'] as const).map((f) => (
-              <button
-                key={f}
-                onClick={() => onChangeFilters({ faction: f })}
-                className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-                  filters.faction === f
-                    ? f === '大厨'
-                      ? 'bg-[#B8332A] text-white'
-                      : 'bg-[#C9A25B] text-[#0C0B0A]'
-                    : 'text-secondary hover:text-primary bg-[#0E0C0A]/50 [.light_&]:bg-[#EBE3D5]'
-                }`}
-              >
-                {f === 'all' ? '全阵营' : f === '大厨' ? '红帅·大厨' : '黑卒·小厨'}
-              </button>
-            ))}
-          </div>
-
-          {/* Episode & Stage Pills */}
-          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#C9A25B]/12">
-            <span className="text-xs text-muted flex items-center gap-1 mr-1">
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#C9A25B]" />
-              赛段期数：
-            </span>
-            {EPISODES.map((ep) => (
-              <button
-                key={ep}
-                onClick={() => onChangeFilters({ episode: ep })}
-                className={`px-3 py-1 rounded-full text-xs transition-all cursor-pointer border ${
-                  filters.episode === ep
-                    ? 'border-[#C9A25B] bg-[#C9A25B]/20 text-[#E4C88E] [.light_&]:text-[#8A6522] font-medium'
-                    : 'border-[#C9A25B]/15 text-secondary hover:border-[#C9A25B]/40 hover:text-primary'
-                }`}
-              >
-                {ep === 'all' ? '全部赛段' : ep}
-              </button>
-            ))}
-          </div>
-
-          {/* Cuisine & Difficulty Row */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs text-muted mr-1">菜系：</span>
-              {CUISINES.map((c) => (
-                <button
-                  key={c}
-                  onClick={() => onChangeFilters({ cuisine: c })}
-                  className={`px-2.5 py-1 rounded-lg text-xs transition-all cursor-pointer ${
-                    filters.cuisine === c
-                      ? 'bg-[#C9A25B]/25 text-[#E4C88E] [.light_&]:text-[#8A6522] font-medium'
-                      : 'text-secondary hover:text-primary hover:bg-[#C9A25B]/10'
-                  }`}
-                >
-                  {c === 'all' ? '全部' : c}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs text-muted mr-1">复刻难度：</span>
-              {DIFFICULTIES.map((d) => (
-                <button
-                  key={d}
-                  onClick={() => onChangeFilters({ difficulty: d })}
-                  className={`px-2.5 py-1 rounded-lg text-xs transition-all cursor-pointer border ${
-                    filters.difficulty === d
-                      ? 'border-[#C9A25B] bg-[#C9A25B]/20 text-[#E4C88E] [.light_&]:text-[#8A6522] font-medium'
-                      : 'border-transparent text-secondary hover:text-primary'
-                  }`}
-                >
-                  {d === 'all' ? '全部' : d}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Result Summary + Sort + Random Picker */}
-        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted pt-2.5 border-t border-[#C9A25B]/10">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span>
-              共检索到{' '}
-              <span className="font-num text-sm font-semibold text-[#C9A25B]">
-                {filteredDishes.length}
-              </span>{' '}
-              道封神菜品
-            </span>
-            {filters.onlyFavorites && (
-              <span className="text-[#E35D52]">· 仅展示已收藏菜谱</span>
-            )}
-            {hasActiveFilter && (
-              <button
-                onClick={onResetFilters}
-                className="text-[#C9A25B] hover:underline flex items-center gap-0.5 ml-1 cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-                重置筛选
-              </button>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              onClick={() => onChangeFilters({ onlyOriginals: !filters.onlyOriginals })}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer ${
-                filters.onlyOriginals
-                  ? 'bg-[#B8332A] text-white border-[#E35D52] shadow-sm'
-                  : 'bg-[#0E0C0A]/60 [.light_&]:bg-[#EBE3D5] text-secondary hover:text-primary border-[#C9A25B]/25 hover:border-[#C9A25B]/55'
-              }`}
-              title="筛选展示腾讯视频《一饭封神》正片实拍原图菜品"
-            >
-              <Camera className="w-3.5 h-3.5" />
-              <span>仅看节目原图 ({ORIGINAL_DISH_COUNT})</span>
-            </button>
-
-            <div className="flex items-center gap-1 bg-[#0E0C0A]/60 [.light_&]:bg-[#EBE3D5] p-0.5 rounded-lg border border-[#C9A25B]/15">
-              <ArrowUpDown className="w-3 h-3 text-[#C9A25B] ml-1.5" />
-              {(
-                [
-                  { id: 'default', label: '赛段序' },
-                  { id: 'fastest', label: '快手优先' },
-                  { id: 'easiest', label: '新手优先' },
-                ] as const
-              ).map((m) => (
-                <button
-                  key={m.id}
-                  onClick={() => setSortMode(m.id)}
-                  className={`px-2 py-1 rounded-md text-[11px] transition-colors cursor-pointer ${
-                    sortMode === m.id
-                      ? 'bg-[#C9A25B]/25 text-[#E4C88E] [.light_&]:text-[#8A6522] font-medium'
-                      : 'text-secondary hover:text-primary'
-                  }`}
-                >
-                  {m.label}
-                </button>
-              ))}
-            </div>
 
             <button
               onClick={handlePickRandom}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#C9A25B]/15 hover:bg-[#C9A25B]/28 text-[#E4C88E] [.light_&]:text-[#8A6522] border border-[#C9A25B]/35 font-medium transition-all cursor-pointer"
-              title="从当前筛选结果中随机抽取一道今日封神菜"
+              className="p-2 rounded-full border border-[#D4AF6A]/25 text-[#D4AF6A] hover:bg-[#D4AF6A]/12 hover:border-[#D4AF6A]/60 transition-all cursor-pointer shrink-0"
+              title="今日盲盒品鉴 · 随机抽取一道封神名菜"
             >
-              <Dices className="w-3.5 h-3.5" />
-              <span>今天吃什么？随机抽菜</span>
+              <Dices className="w-4 h-4" />
             </button>
           </div>
         </div>
+
+        {/* Expandable Fine-Dining Filter Tray (Hidden by default for serene gallery breathing room) */}
+        {drawerOpen && (
+          <div className="surface-card rounded-2xl p-5 sm:p-6 space-y-5 animate-fade-in">
+            <div className="grid min-[680px]:grid-cols-2 gap-5">
+              {/* Stage */}
+              <div className="space-y-2">
+                <div className="text-[11px] tracking-[0.16em] uppercase text-muted">赛段期数</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {EPISODES.map((ep) => (
+                    <button
+                      key={ep}
+                      onClick={() => onChangeFilters({ episode: ep })}
+                      className={`px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer border ${
+                        filters.episode === ep
+                          ? 'border-[#D4AF6A] bg-[#D4AF6A]/16 text-[#EBD2A0] [.light_&]:text-[#825E1F]'
+                          : 'border-[#D4AF6A]/14 text-secondary hover:border-[#D4AF6A]/40 hover:text-primary'
+                      }`}
+                    >
+                      {ep === 'all' ? '全部赛段' : ep}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Faction & Sort */}
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <div className="text-[11px] tracking-[0.16em] uppercase text-muted">象棋阵营</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(['all', '大厨', '小厨'] as const).map((f) => (
+                      <button
+                        key={f}
+                        onClick={() => onChangeFilters({ faction: f })}
+                        className={`px-3.5 py-1.5 rounded-full text-xs transition-all cursor-pointer border ${
+                          filters.faction === f
+                            ? f === '大厨'
+                              ? 'border-[#C84038] bg-[#A62B24]/25 text-[#F6BBB4]'
+                              : 'border-[#D4AF6A] bg-[#D4AF6A]/16 text-[#EBD2A0] [.light_&]:text-[#825E1F]'
+                            : 'border-[#D4AF6A]/14 text-secondary hover:text-primary'
+                        }`}
+                      >
+                        {f === 'all' ? '全阵营' : f === '大厨' ? '红帅 · 大厨' : '黑卒 · 小厨'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="text-[11px] tracking-[0.16em] uppercase text-muted">排序方式</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        { id: 'default', label: '赛段典藏序' },
+                        { id: 'fastest', label: '耗时最短优先' },
+                        { id: 'easiest', label: '家庭易复刻优先' },
+                      ] as const
+                    ).map((m) => (
+                      <button
+                        key={m.id}
+                        onClick={() => setSortMode(m.id)}
+                        className={`px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer border ${
+                          sortMode === m.id
+                            ? 'border-[#D4AF6A] bg-[#D4AF6A]/16 text-[#EBD2A0] [.light_&]:text-[#825E1F]'
+                            : 'border-[#D4AF6A]/14 text-secondary hover:text-primary'
+                        }`}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="gold-hairline" />
+
+            <div className="grid min-[680px]:grid-cols-2 gap-5">
+              {/* Cuisine */}
+              <div className="space-y-2">
+                <div className="text-[11px] tracking-[0.16em] uppercase text-muted">风味菜系</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {CUISINES.map((c) => (
+                    <button
+                      key={c}
+                      onClick={() => onChangeFilters({ cuisine: c })}
+                      className={`px-3 py-1 rounded-full text-xs transition-all cursor-pointer border ${
+                        filters.cuisine === c
+                          ? 'border-[#D4AF6A] bg-[#D4AF6A]/16 text-[#EBD2A0] [.light_&]:text-[#825E1F]'
+                          : 'border-transparent text-secondary hover:text-primary hover:bg-[#D4AF6A]/8'
+                      }`}
+                    >
+                      {c === 'all' ? '全部' : c}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Difficulty */}
+              <div className="space-y-2">
+                <div className="text-[11px] tracking-[0.16em] uppercase text-muted">复刻难度</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {DIFFICULTIES.map((d) => (
+                    <button
+                      key={d}
+                      onClick={() => onChangeFilters({ difficulty: d })}
+                      className={`px-3 py-1 rounded-full text-xs transition-all cursor-pointer border ${
+                        filters.difficulty === d
+                          ? 'border-[#D4AF6A] bg-[#D4AF6A]/16 text-[#EBD2A0] [.light_&]:text-[#825E1F]'
+                          : 'border-transparent text-secondary hover:text-primary hover:bg-[#D4AF6A]/8'
+                      }`}
+                    >
+                      {d === 'all' ? '全部' : d}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Quiet Active Filter Strip (Only shown when filtered) */}
+        {(hasActiveFilter || sortMode !== 'default') && (
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span>
+                共呈现{' '}
+                <strong className="font-num text-[#EBD2A0] [.light_&]:text-[#825E1F]">
+                  {filteredDishes.length}
+                </strong>{' '}
+                道佳肴
+              </span>
+              {filters.onlyFavorites && <span className="text-[#E37066]">· 我的收藏</span>}
+              {filters.onlyOriginals && (
+                <span className="text-[#D4AF6A]">· 当前以腾讯视频正片原图呈现</span>
+              )}
+            </div>
+            <button
+              onClick={() => {
+                onResetFilters()
+                setSortMode('default')
+              }}
+              className="text-[#D4AF6A] hover:underline inline-flex items-center gap-1 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+              清除筛选
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Empty State */}
       {filteredDishes.length === 0 ? (
-        <div className="surface-card rounded-2xl p-12 text-center space-y-3">
-          <Sparkles className="w-10 h-10 text-[#C9A25B]/60 mx-auto" />
-          <h3 className="font-display text-xl text-primary">暂未找到匹配的封神菜品</h3>
-          <p className="text-sm text-secondary">试试放宽筛选条件，或更换食材/厨师关键词</p>
+        <div className="surface-card rounded-2xl p-16 text-center space-y-4">
+          <Sparkles className="w-8 h-8 text-[#D4AF6A]/55 mx-auto" />
+          <h3 className="font-display text-xl text-primary tracking-wider">暂未寻得匹配佳肴</h3>
+          <p className="text-xs sm:text-sm text-secondary">可放宽筛选条件，或更换食材与主厨关键词</p>
           <button
-            onClick={onResetFilters}
-            className="mt-2 px-5 py-2 rounded-full bg-[#C9A25B] text-[#0C0B0A] text-sm font-medium cursor-pointer"
+            onClick={() => {
+              onResetFilters()
+              setSortMode('default')
+            }}
+            className="mt-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-[#DEC084] to-[#B89048] text-[#070605] text-xs font-medium tracking-wider cursor-pointer"
           >
-            查看全部 {dishes.length} 道菜谱
+            浏览全部 {dishes.length} 道典藏菜谱
           </button>
         </div>
       ) : (
-        /* Editorial Gallery Grid (2 crease-safe columns on Foldable >=680px, 3 on Desktop) */
-        <div className="grid grid-cols-1 min-[680px]:grid-cols-2 lg:grid-cols-3 gap-5 min-[680px]:gap-7 lg:gap-6">
+        /* Spacious Museum-Grade Michelin Gallery Grid */
+        <div className="grid grid-cols-1 min-[680px]:grid-cols-2 lg:grid-cols-3 gap-7 min-[680px]:gap-8">
           {filteredDishes.map((dish) => {
             const chef = getChefById(dish.chefId)
             const isFav = favorites.includes(dish.id)
             const totalMin = dish.prepTimeMinutes + dish.cookTimeMinutes
             const isChampion = dish.verdict === '总决赛封神' || dish.verdict === '全场首位晋级'
+            const displayImage =
+              filters.onlyOriginals && dish.originalImage ? dish.originalImage : dish.image
 
             return (
               <article
                 key={dish.id}
                 onClick={() => onSelectDish(dish.id)}
-                className="group surface-card rounded-2xl overflow-hidden hover:border-[#C9A25B]/55 hover:-translate-y-1 transition-all duration-300 flex flex-col cursor-pointer"
+                className="group surface-card rounded-2xl overflow-hidden hover:border-[#D4AF6A]/48 hover:-translate-y-1 active:scale-[0.985] transition-all duration-500 flex flex-col cursor-pointer"
               >
-                {/* Dish Studio Image */}
-                <div className="relative aspect-[4/3] overflow-hidden bg-[#161310]">
+                {/* Pure Unobstructed Fine-Dining Photography */}
+                <div className="relative aspect-[16/10] overflow-hidden bg-[#0D0B09]">
                   <img
-                    src={dish.image}
+                    src={displayImage}
                     alt={dish.name}
                     loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    className="w-full h-full object-cover michelin-photo group-hover:scale-[1.05]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0C0B0A]/90 via-[#0C0B0A]/20 to-transparent" />
+                  {/* Subtle Chiaroscuro Vignette */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0D0B09]/70 via-transparent to-black/15 pointer-events-none" />
 
-                  {/* Top Badges */}
-                  <div className="absolute top-3 left-3 right-3 flex items-start justify-between gap-2">
-                    <div className="flex flex-wrap gap-1.5">
-                      <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#0C0B0A]/80 backdrop-blur-md text-[#E4C88E] border border-[#C9A25B]/35">
-                        {dish.season === 1 ? '第一季' : '第二季'} · {dish.episode.split(' · ')[0]}
-                      </span>
-                      <span
-                        className={`px-2 py-0.5 rounded-md text-[11px] font-medium backdrop-blur-md ${
-                          isChampion
-                            ? 'bg-[#B8332A]/90 text-white border border-[#F29C95]/40'
-                            : 'bg-[#0C0B0A]/75 text-[#F5EFE6] border border-white/15'
-                        }`}
-                      >
-                        {dish.verdict}
-                      </span>
-                      {dish.originalImage ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-emerald-950/85 text-emerald-200 border border-emerald-400/40 backdrop-blur-md">
-                          <Camera className="w-2.5 h-2.5" />
-                          节目原图
-                        </span>
-                      ) : (
-                        <span className="px-1.5 py-0.5 rounded-md text-[10px] bg-[#0C0B0A]/65 text-white/65 border border-white/10 backdrop-blur-md">
-                          AI复刻图
-                        </span>
-                      )}
-                    </div>
+                  {/* Single Quiet Top-Right Favorite Button */}
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onToggleFavorite(dish.id)
+                    }}
+                    title={isFav ? '取消收藏' : '收藏食谱'}
+                    className={`absolute top-3.5 right-3.5 p-2 rounded-full backdrop-blur-md transition-all cursor-pointer ${
+                      isFav
+                        ? 'bg-[#A62B24] text-white opacity-100'
+                        : 'bg-[#070605]/55 text-white/75 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-[#070605]/85 hover:text-[#EBD2A0]'
+                    }`}
+                  >
+                    <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-current' : ''}`} />
+                  </button>
 
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onToggleFavorite(dish.id)
-                      }}
-                      title={isFav ? '取消收藏' : '收藏食谱'}
-                      className={`p-2 rounded-full backdrop-blur-md transition-all cursor-pointer ${
-                        isFav
-                          ? 'bg-[#B8332A] text-white'
-                          : 'bg-[#0C0B0A]/65 text-white/80 hover:text-white hover:bg-[#0C0B0A]/90'
-                      }`}
-                    >
-                      <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-current' : ''}`} />
-                    </button>
-                  </div>
-
-                  {/* Bottom Title Overlay */}
-                  <div className="absolute bottom-3 left-3.5 right-3.5">
-                    <div className="flex items-center gap-2 text-[11px] text-[#E4C88E]/90 mb-1">
-                      <span>{dish.cuisine}</span>
-                      <span>·</span>
-                      <span>{dish.difficulty}</span>
-                      <span>·</span>
-                      <span className="flex items-center gap-0.5 font-num">
-                        <Clock className="w-3 h-3" />
-                        {totalMin}分钟
-                      </span>
-                    </div>
-                    <h3 className="font-display text-lg sm:text-xl font-bold text-[#F5EFE6] leading-snug group-hover:text-[#E4C88E] transition-colors line-clamp-1">
-                      {dish.name}
-                    </h3>
-                  </div>
+                  {/* Whisper-quiet Broadcast Original indicator ONLY when original mode is active */}
+                  {filters.onlyOriginals && dish.originalImage && (
+                    <span className="absolute bottom-3 left-3.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] tracking-wider bg-[#070605]/75 text-[#EBD2A0] border border-[#D4AF6A]/35 backdrop-blur-md">
+                      <Camera className="w-2.5 h-2.5" />
+                      节目实拍
+                    </span>
+                  )}
                 </div>
 
-                {/* Card Body */}
-                <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                  <p className="text-xs sm:text-[13px] text-secondary leading-relaxed line-clamp-2">
-                    {dish.tagline}
-                  </p>
-
-                  {/* Tags */}
-                  <div className="flex flex-wrap gap-1.5">
-                    {dish.tags.slice(0, 3).map((tag) => (
-                      <span
-                        key={tag}
-                        className="text-[11px] px-2 py-0.5 rounded-md bg-[#C9A25B]/10 text-[#C9A25B] [.light_&]:text-[#8A6522]"
-                      >
-                        #{tag}
+                {/* Airy Editorial Tasting Card Body */}
+                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2 text-[11px] tracking-[0.12em]">
+                      <span className="text-[#D4AF6A] [.light_&]:text-[#825E1F]">
+                        {dish.season === 1 ? 'S1' : 'S2'} · {dish.cuisine}
                       </span>
-                    ))}
+                      <span
+                        className={
+                          isChampion
+                            ? 'text-[#E37066] [.light_&]:text-[#9E261F] font-medium'
+                            : 'text-muted'
+                        }
+                      >
+                        {isChampion ? dish.verdict : (
+                          <span className="inline-flex items-center gap-1 font-num">
+                            <Clock className="w-3 h-3" />
+                            {totalMin} min
+                          </span>
+                        )}
+                      </span>
+                    </div>
+
+                    <h3 className="font-display text-lg sm:text-[20px] font-semibold text-primary leading-snug tracking-wide group-hover:text-[#EBD2A0] [.light_&]:group-hover:text-[#825E1F] transition-colors line-clamp-1">
+                      {dish.name}
+                    </h3>
+
+                    <p className="text-xs text-secondary leading-relaxed line-clamp-1">
+                      {dish.tagline}
+                    </p>
                   </div>
 
-                  {/* Footer: Chef Chip + Steps CTA */}
-                  <div className="pt-3 border-t border-[#C9A25B]/12 flex items-center justify-between gap-2">
+                  {/* Minimal Hairline Footer: Chef Signature */}
+                  <div className="pt-3.5 border-t border-[#D4AF6A]/10 flex items-center justify-between gap-3">
                     {chef && (
                       <button
                         onClick={(e) => {
                           e.stopPropagation()
                           onSelectChef(chef.id)
                         }}
-                        className="flex items-center gap-2 group/chef text-left min-w-0 cursor-pointer"
+                        className="flex items-center gap-2.5 group/chef text-left min-w-0 cursor-pointer"
                       >
                         {chef.avatar ? (
-                          <div className="relative w-8 h-8 shrink-0">
-                            <img
-                              src={chef.avatar}
-                              alt={chef.name}
-                              loading="lazy"
-                              className={`w-8 h-8 rounded-full object-cover ring-1 ${
-                                chef.avatarPosition === 'top' ? 'object-top' : 'object-center'
-                              } ${
-                                chef.faction === '大厨' ? 'ring-[#B8332A]/70' : 'ring-[#C9A25B]/60'
-                              }`}
-                            />
-                            <span
-                              className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full flex items-center justify-center font-display text-[9px] font-bold leading-none ${
-                                chef.faction === '大厨' ? 'chess-piece-red' : 'chess-piece-black'
-                              }`}
-                            >
-                              {chef.chessPiece}
-                            </span>
-                          </div>
+                          <img
+                            src={chef.avatar}
+                            alt={chef.name}
+                            loading="lazy"
+                            className={`w-7 h-7 rounded-full object-cover ring-1 ring-[#D4AF6A]/35 shrink-0 ${
+                              chef.avatarPosition === 'top' ? 'object-top' : 'object-center'
+                            }`}
+                          />
                         ) : (
                           <span
                             className={`w-7 h-7 rounded-full flex items-center justify-center font-display text-xs font-bold shrink-0 ${
@@ -553,20 +532,17 @@ export const DishCatalog: React.FC<DishCatalogProps> = ({
                           </span>
                         )}
                         <div className="min-w-0">
-                          <div className="text-xs font-medium text-primary group-hover/chef:text-[#C9A25B] truncate flex items-center gap-1">
-                            <span>{chef.name}</span>
-                            {chef.nickname && (
-                              <span className="text-[10px] text-muted">({chef.nickname})</span>
-                            )}
+                          <div className="text-xs font-medium text-primary/90 group-hover/chef:text-[#EBD2A0] truncate">
+                            {chef.name}
                           </div>
                           <div className="text-[10px] text-muted truncate">{chef.restaurant}</div>
                         </div>
                       </button>
                     )}
 
-                    <span className="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-[#C9A25B] group-hover:translate-x-0.5 transition-transform">
-                      <Flame className="w-3.5 h-3.5" />
-                      详录做法
+                    <span className="shrink-0 inline-flex items-center gap-1 text-[11px] tracking-wider text-muted group-hover:text-[#D4AF6A] transition-colors">
+                      <span>品鉴</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                     </span>
                   </div>
                 </div>

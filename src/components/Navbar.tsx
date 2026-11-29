@@ -61,8 +61,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full backdrop-blur-xl border-b border-[#C9A25B]/20 bg-[#0C0B0A]/92 [.light_&]:bg-[#F6F1E7]/94 pt-safe transition-colors">
-        <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8">
+      <header className="sticky top-0 z-40 w-full backdrop-blur-2xl border-b border-[#D4AF6A]/15 bg-[#070605]/88 [.light_&]:bg-[#F6F1E8]/92 pt-safe transition-colors">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
           <div className="h-14 min-[680px]:h-16 flex items-center justify-between gap-2">
             {/* Brand Logo + Back to Hub */}
             <div className="flex items-center gap-2 min-w-0">
@@ -185,12 +185,12 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </header>
 
-      {/* Native-Style Mobile Portrait Bottom Tab Bar (< 680px only; hidden on foldable inner screens >= 680px) */}
+      {/* Native-Style Mobile Portrait Bottom Tab Bar (< 680px only; Obsidian-and-Gold Glass Dock) */}
       <nav
         aria-label="移动端底部导航"
-        className="min-[680px]:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#C9A25B]/20 bg-[#0C0B0A]/94 [.light_&]:bg-[#FAF6EE]/96 backdrop-blur-xl pb-safe"
+        className="min-[680px]:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#D4AF6A]/18 bg-[#070605]/94 [.light_&]:bg-[#FAF6EE]/96 backdrop-blur-2xl pb-safe"
       >
-        <div className="grid grid-cols-5 max-w-md mx-auto pt-1.5 px-1">
+        <div className="grid grid-cols-5 max-w-md mx-auto pt-2 pb-0.5 px-1.5">
           {navItems.map((item) => {
             const active = activeView === item.id && !(item.id === 'dishes' && onlyFavorites)
             return (
@@ -203,14 +203,17 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onChangeView(item.id)
                   window.scrollTo({ top: 0, behavior: 'smooth' })
                 }}
-                className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-colors cursor-pointer ${
+                className={`relative flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl active:scale-95 transition-all cursor-pointer ${
                   active
-                    ? 'text-[#E4C88E] [.light_&]:text-[#9A6B1C] font-semibold'
+                    ? 'text-[#EBD2A0] [.light_&]:text-[#825E1F] font-medium'
                     : 'text-muted hover:text-primary'
                 }`}
               >
+                {active && (
+                  <span className="absolute -top-1 w-4 h-[2px] rounded-full bg-[#D4AF6A]" />
+                )}
                 {item.icon}
-                <span className="text-[10px] leading-tight">{item.shortLabel}</span>
+                <span className="text-[10px] leading-tight tracking-wide">{item.shortLabel}</span>
               </button>
             )
           })}

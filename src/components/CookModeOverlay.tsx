@@ -33,10 +33,25 @@ export const CookModeOverlay: React.FC<CookModeOverlayProps> = ({
 }) => {
   const [stepIdx, setStepIdx] = useState(0)
   const [showIngredients, setShowIngredients] = useState(false)
+  const [touchStartX, setTouchStartX] = useState<number | null>(null)
 
   const currentStep = dish.steps[stepIdx]
   const total = dish.steps.length
   const ratio = servings / dish.baseServings
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setTouchStartX(e.touches[0]?.clientX ?? null)
+  }
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX === null) return
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX
+    const dx = endX - touchStartX
+    setTouchStartX(null)
+    if (Math.abs(dx) < 55) return
+    if (dx < 0 && stepIdx < total - 1) setStepIdx((i) => i + 1)
+    if (dx > 0 && stepIdx > 0) setStepIdx((i) => i - 1)
+  }
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -89,8 +104,12 @@ export const CookModeOverlay: React.FC<CookModeOverlayProps> = ({
         />
       </div>
 
-      {/* Body (Foldable Inner-Screen Stand Split >=680px: Left = Photo/Heat/Timer/Cue, Right = Large Step & Tip) */}
-      <div className="flex-1 flex overflow-hidden relative">
+      {/* Body (Swipe left/right on mobile + Foldable Inner-Screen Stand Split >=680px) */}
+      <div
+        className="flex-1 flex overflow-hidden relative"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 min-[680px]:p-8 lg:p-12 flex items-start min-[680px]:items-center justify-center">
           <div className="max-w-5xl w-full grid grid-cols-1 min-[680px]:grid-cols-12 gap-5 min-[680px]:gap-8 items-start">
             {/* Left Foldable Half: Visual Reference + Step Counter + Heat + Timer */}
