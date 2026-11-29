@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   UtensilsCrossed,
   Users,
@@ -9,9 +9,18 @@ import {
   Heart,
   Search,
   Home,
+  Maximize2,
+  Minimize2,
+  Smartphone,
+  X,
 } from 'lucide-react'
 
 export type AppView = 'dishes' | 'chefs' | 'duels'
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
+}
 
 interface NavbarProps {
   activeView: AppView
@@ -38,6 +47,87 @@ export const Navbar: React.FC<NavbarProps> = ({
   onToggleOnlyFavorites,
   onFocusSearch,
 }) => {
+  const [headerHidden, setHeaderHidden] = useState(false)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const [canFullscreen, setCanFullscreen] = useState(false)
+  const [isStandalone, setIsStandalone] = useState(false)
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null)
+  const [showInstallGuide, setShowInstallGuide] = useState(false)
+  const lastScrollY = useRef(0)
+
+  // Detect standalone PWA mode, Fullscreen API support, and native install prompt
+  useEffect(() => {
+    const standalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as Navigator & { standalone?: boolean }).standalone === true
+    setIsStandalone(standalone)
+    setCanFullscreen(
+      typeof document.documentElement.requestFullscreen === 'function' &&
+        document.fullscreenEnabled !== false
+    )
+
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement))
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault()
+      setInstallPrompt(e as BeforeInstallPromptEvent)
+    }
+    const onAppInstalled = () => {
+      setIsStandalone(true)
+      setInstallPrompt(null)
+      setShowInstallGuide(false)
+    }
+
+    document.addEventListener('fullscreenchange', onFsChange)
+    window.addEventListener('beforeinstallprompt', onBeforeInstall)
+    window.addEventListener('appinstalled', onAppInstalled)
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange)
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall)
+      window.removeEventListener('appinstalled', onAppInstalled)
+    }
+  }, [])
+
+  // Auto-hide web header on scroll-down on narrow mobile (<680px) to avoid double-header with browser bar
+  useEffect(() => {
+    const onScroll = () => {
+      if (window.innerWidth >= 680) {
+        setHeaderHidden(false)
+        return
+      }
+      const y = window.scrollY
+      if (y > 80 && y > lastScrollY.current + 8) {
+        setHeaderHidden(true)
+      } else if (y < lastScrollY.current - 6 || y <= 40) {
+        setHeaderHidden(false)
+      }
+      lastScrollY.current = y
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  const handleToggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen()
+      } else {
+        await document.exitFullscreen()
+      }
+    } catch {
+      setShowInstallGuide(true)
+    }
+  }
+
+  const handleInstallClick = async () => {
+    if (installPrompt) {
+      await installPrompt.prompt()
+      await installPrompt.userChoice
+      setInstallPrompt(null)
+      return
+    }
+    setShowInstallGuide(true)
+  }
+
   const navItems: { id: AppView; label: string; shortLabel: string; icon: React.ReactNode }[] = [
     {
       id: 'dishes',
@@ -61,7 +151,11 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full backdrop-blur-2xl border-b border-[#D4AF6A]/15 bg-[#070605]/88 [.light_&]:bg-[#F6F1E8]/92 pt-safe transition-colors">
+      <header
+        className={`sticky top-0 z-40 w-full backdrop-blur-2xl border-b border-[#D4AF6A]/15 bg-[#070605]/88 [.light_&]:bg-[#F6F1E8]/92 pt-safe transition-transform duration-300 ${
+          headerHidden ? '-translate-y-full min-[680px]:translate-y-0' : 'translate-y-0'
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
           <div className="h-14 min-[680px]:h-16 flex items-center justify-between gap-2">
             {/* Brand Logo + Back to Hub */}
@@ -69,7 +163,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <a
                 href="https://sommouns.github.io/"
                 title="返回个人主页导航"
-                className="p-1.5 rounded-full border border-[#C9A25B]/20 text-muted hover:text-[#C9A25B] hover:border-[#C9A25B]/50 transition-colors shrink-0"
+                className="p-1.5 rounded-full border border-[#D4AF6A]/20 text-muted hover:text-[#D4AF6A] hover:border-[#D4AF6A]/50 transition-colors shrink-0"
               >
                 <Home className="w-3.5 h-3.5" />
               </a>
@@ -101,7 +195,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             {/* Foldable Inner-Screen (>=680px) & Desktop Center Navigation */}
-            <nav className="hidden min-[680px]:flex items-center gap-1 bg-[#191613]/85 [.light_&]:bg-[#EAE2D3]/85 p-1 rounded-full border border-[#C9A25B]/18">
+            <nav className="hidden min-[680px]:flex items-center gap-1 bg-[#141210]/90 [.light_&]:bg-[#EAE2D3]/85 p-1 rounded-full border border-[#D4AF6A]/18">
               {navItems.map((item) => {
                 const active = activeView === item.id
                 return (
@@ -110,7 +204,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     onClick={() => onChangeView(item.id)}
                     className={`flex items-center gap-1.5 px-3 lg:px-4 py-1.5 rounded-full text-xs lg:text-sm font-medium whitespace-nowrap transition-all cursor-pointer ${
                       active
-                        ? 'bg-gradient-to-r from-[#C9A25B] to-[#A9823C] text-[#0E0C0A] shadow-md shadow-[#C9A25B]/20'
+                        ? 'bg-gradient-to-r from-[#DEC084] to-[#B89048] text-[#070605] shadow-md shadow-[#D4AF6A]/20'
                         : 'text-secondary hover:text-primary'
                     }`}
                   >
@@ -129,16 +223,46 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onFocusSearch()
                 }}
                 title="搜索菜品、厨师或食材 (/)"
-                className="flex items-center gap-1.5 p-2 min-[680px]:px-3 min-[680px]:py-1.5 rounded-full text-xs text-secondary hover:text-primary border border-[#C9A25B]/20 hover:border-[#C9A25B]/45 transition-colors cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 p-2 min-[680px]:px-2.5 min-[680px]:py-1.5 rounded-full text-xs text-secondary hover:text-primary border border-[#D4AF6A]/20 hover:border-[#D4AF6A]/45 transition-colors cursor-pointer whitespace-nowrap"
               >
-                <Search className="w-4 h-4 min-[680px]:w-3.5 min-[680px]:h-3.5 text-[#C9A25B]" />
+                <Search className="w-4 h-4 min-[680px]:w-3.5 min-[680px]:h-3.5 text-[#D4AF6A]" />
                 <span className="hidden xl:inline">搜索</span>
-                <kbd className="hidden xl:inline text-[10px] px-1 rounded bg-[#C9A25B]/15 text-[#C9A25B] font-num">
+                <kbd className="hidden xl:inline text-[10px] px-1 rounded bg-[#D4AF6A]/15 text-[#D4AF6A] font-num">
                   /
                 </kbd>
               </button>
 
-              {/* Hide Favorites & Shopping from top bar on <680px mobile since they live in the ergonomic Bottom Tab Bar */}
+              {/* One-Tap Fullscreen (hides Android/Foldable browser bar immediately) */}
+              {canFullscreen && !isStandalone && (
+                <button
+                  onClick={handleToggleFullscreen}
+                  title={isFullscreen ? '退出全屏' : '一键全屏（隐藏浏览器顶栏）'}
+                  className={`p-2 rounded-full border transition-colors cursor-pointer shrink-0 ${
+                    isFullscreen
+                      ? 'border-[#D4AF6A] bg-[#D4AF6A]/18 text-[#EBD2A0]'
+                      : 'border-[#D4AF6A]/20 text-secondary hover:text-[#D4AF6A] hover:border-[#D4AF6A]/45'
+                  }`}
+                >
+                  {isFullscreen ? (
+                    <Minimize2 className="w-4 h-4" />
+                  ) : (
+                    <Maximize2 className="w-4 h-4" />
+                  )}
+                </button>
+              )}
+
+              {/* Install as Borderless Standalone App (hidden once installed) */}
+              {!isStandalone && (
+                <button
+                  onClick={handleInstallClick}
+                  title="添加到主屏幕（无浏览器顶栏）"
+                  className="p-2 rounded-full border border-[#D4AF6A]/28 bg-[#D4AF6A]/10 text-[#EBD2A0] [.light_&]:text-[#825E1F] hover:bg-[#D4AF6A]/20 transition-colors cursor-pointer shrink-0"
+                >
+                  <Smartphone className="w-4 h-4" />
+                </button>
+              )}
+
+              {/* Favorites & Shopping on Foldable (>=680px) & Desktop */}
               <button
                 onClick={() => {
                   onChangeView('dishes')
@@ -148,12 +272,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className={`hidden min-[680px]:flex relative p-2 rounded-full border transition-all cursor-pointer shrink-0 ${
                   onlyFavorites
                     ? 'border-[#B8332A] bg-[#B8332A]/15 text-[#E35D52]'
-                    : 'border-[#C9A25B]/20 text-secondary hover:text-primary hover:border-[#C9A25B]/45'
+                    : 'border-[#D4AF6A]/20 text-secondary hover:text-primary hover:border-[#D4AF6A]/45'
                 }`}
               >
                 <Heart className={`w-4 h-4 ${onlyFavorites ? 'fill-current' : ''}`} />
                 {favoritesCount > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#B8332A] text-white text-[10px] font-num flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#A62B24] text-white text-[10px] font-num flex items-center justify-center">
                     {favoritesCount}
                   </span>
                 )}
@@ -162,12 +286,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 onClick={onOpenShopping}
                 title="买菜备料清单"
-                className="hidden min-[680px]:flex relative items-center gap-1.5 px-2.5 lg:px-3 py-1.5 lg:py-2 rounded-full border border-[#C9A25B]/30 bg-[#C9A25B]/10 hover:bg-[#C9A25B]/20 text-[#E4C88E] [.light_&]:text-[#8A6522] transition-all cursor-pointer shrink-0 whitespace-nowrap"
+                className="hidden min-[680px]:flex relative items-center gap-1.5 px-2.5 lg:px-3 py-1.5 lg:py-2 rounded-full border border-[#D4AF6A]/30 bg-[#D4AF6A]/10 hover:bg-[#D4AF6A]/20 text-[#EBD2A0] [.light_&]:text-[#825E1F] transition-all cursor-pointer shrink-0 whitespace-nowrap"
               >
                 <ShoppingBasket className="w-4 h-4 shrink-0" />
                 <span className="hidden lg:inline text-xs font-medium">买菜清单</span>
                 {shoppingCount > 0 && (
-                  <span className="min-w-4 h-4 px-1 rounded-full bg-[#C9A25B] text-[#0E0C0A] text-[10px] font-bold font-num flex items-center justify-center">
+                  <span className="min-w-4 h-4 px-1 rounded-full bg-[#D4AF6A] text-[#070605] text-[10px] font-bold font-num flex items-center justify-center">
                     {shoppingCount}
                   </span>
                 )}
@@ -176,7 +300,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 onClick={onToggleTheme}
                 title={isDark ? '切换宣纸雅白日间模式' : '切换墨玉黑金暗夜模式'}
-                className="p-2 rounded-full border border-[#C9A25B]/20 text-secondary hover:text-[#C9A25B] hover:border-[#C9A25B]/45 transition-colors cursor-pointer shrink-0"
+                className="p-2 rounded-full border border-[#D4AF6A]/20 text-secondary hover:text-[#D4AF6A] hover:border-[#D4AF6A]/45 transition-colors cursor-pointer shrink-0"
               >
                 {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </button>
@@ -184,6 +308,76 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
       </header>
+
+      {/* Borderless Standalone App Install Guide Sheet */}
+      {showInstallGuide && (
+        <div
+          className="fixed inset-0 z-[75] flex items-end sm:items-center justify-center p-4 bg-black/75 backdrop-blur-md"
+          onClick={() => setShowInstallGuide(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md surface-elevated rounded-3xl p-6 space-y-4 shadow-2xl border border-[#D4AF6A]/30"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl chess-piece-red flex items-center justify-center font-display text-base font-bold">
+                  饭
+                </div>
+                <div>
+                  <h3 className="font-display text-base font-bold text-primary">
+                    去掉浏览器顶栏 · 像原生 App 打开
+                  </h3>
+                  <p className="text-[11px] text-muted">添加到手机主屏幕后全屏无地址栏运行</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowInstallGuide(false)}
+                className="p-1.5 rounded-full border border-[#D4AF6A]/25 text-secondary hover:text-primary cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-2.5 text-xs text-secondary leading-relaxed">
+              <div className="surface-card rounded-xl p-3.5 space-y-1">
+                <div className="font-semibold text-[#EBD2A0] [.light_&]:text-[#825E1F]">
+                  安卓 / 折叠屏（Chrome · Edge · 华为/小米/OPPO/vivo）
+                </div>
+                <p>
+                  点击浏览器菜单（右上角或底部 <strong>⋮ / ≡</strong>）→ 选择
+                  <strong>「安装应用」</strong>或<strong>「添加到主屏幕」</strong>；也可直接点页面右上角
+                  <strong>全屏图标 ⛶</strong> 立即隐藏地址栏。
+                </p>
+              </div>
+              <div className="surface-card rounded-xl p-3.5 space-y-1">
+                <div className="font-semibold text-[#EBD2A0] [.light_&]:text-[#825E1F]">
+                  iPhone / iPad（Safari 浏览器）
+                </div>
+                <p>
+                  点击底部<strong>「分享」按钮 ↑</strong> → 向下滑选择
+                  <strong>「添加到主屏幕」</strong>，从桌面图标打开即可彻底去掉 Safari 地址栏。
+                </p>
+              </div>
+              <div className="surface-card rounded-xl p-3.5 space-y-1">
+                <div className="font-semibold text-[#EBD2A0] [.light_&]:text-[#825E1F]">
+                  微信内打开的用户
+                </div>
+                <p>
+                  点右上角 <strong>···</strong> → 选择<strong>「在默认浏览器打开」</strong>后再添加到主屏幕即可。
+                </p>
+              </div>
+            </div>
+
+            <button
+              onClick={() => setShowInstallGuide(false)}
+              className="w-full py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-[#DEC084] to-[#B89048] text-[#070605] cursor-pointer"
+            >
+              知道了
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Native-Style Mobile Portrait Bottom Tab Bar (< 680px only; Obsidian-and-Gold Glass Dock) */}
       <nav
@@ -223,36 +417,36 @@ export const Navbar: React.FC<NavbarProps> = ({
               onChangeView('dishes')
               onToggleOnlyFavorites()
             }}
-            className={`relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-colors cursor-pointer ${
+            className={`relative flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl active:scale-95 transition-all cursor-pointer ${
               onlyFavorites
-                ? 'text-[#E35D52] font-semibold'
+                ? 'text-[#E37066] font-medium'
                 : 'text-muted hover:text-primary'
             }`}
           >
             <div className="relative">
               <Heart className={`w-4 h-4 ${onlyFavorites ? 'fill-current' : ''}`} />
               {favoritesCount > 0 && (
-                <span className="absolute -top-1.5 -right-2.5 min-w-3.5 h-3.5 px-1 rounded-full bg-[#B8332A] text-white text-[9px] font-num flex items-center justify-center">
+                <span className="absolute -top-1.5 -right-2.5 min-w-3.5 h-3.5 px-1 rounded-full bg-[#A62B24] text-white text-[9px] font-num flex items-center justify-center">
                   {favoritesCount}
                 </span>
               )}
             </div>
-            <span className="text-[10px] leading-tight">收藏</span>
+            <span className="text-[10px] leading-tight tracking-wide">收藏</span>
           </button>
 
           <button
             onClick={onOpenShopping}
-            className="relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-muted hover:text-[#E4C88E] transition-colors cursor-pointer"
+            className="relative flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-muted hover:text-[#EBD2A0] active:scale-95 transition-all cursor-pointer"
           >
             <div className="relative">
               <ShoppingBasket className="w-4 h-4" />
               {shoppingCount > 0 && (
-                <span className="absolute -top-1.5 -right-2.5 min-w-3.5 h-3.5 px-1 rounded-full bg-[#C9A25B] text-[#0E0C0A] text-[9px] font-bold font-num flex items-center justify-center">
+                <span className="absolute -top-1.5 -right-2.5 min-w-3.5 h-3.5 px-1 rounded-full bg-[#D4AF6A] text-[#070605] text-[9px] font-bold font-num flex items-center justify-center">
                   {shoppingCount}
                 </span>
               )}
             </div>
-            <span className="text-[10px] leading-tight">清单</span>
+            <span className="text-[10px] leading-tight tracking-wide">清单</span>
           </button>
         </div>
       </nav>

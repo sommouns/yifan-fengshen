@@ -48,6 +48,10 @@ export default function App() {
       html.classList.add('light')
       html.classList.remove('dark')
     }
+    const metaTheme = document.querySelector('meta[name="theme-color"]')
+    if (metaTheme) {
+      metaTheme.setAttribute('content', isDark ? '#070605' : '#F6F1E8')
+    }
   }, [isDark])
 
   useEffect(() => {

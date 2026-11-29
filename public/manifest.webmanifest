@@ -1,17 +1,27 @@
 {
+  "id": "/yifan-fengshen/",
   "name": "一饭封神 · 封神食谱典藏馆",
   "short_name": "一饭封神",
-  "description": "《一饭封神》第一季与第二季 80 道全收录精细复刻食谱、49 位大小厨档案与沉浸式掌勺计时器",
+  "description": "《一饭封神》第一季与第二季 80 道全收录精细复刻食谱、49 位名厨档案与沉浸式掌勺计时器",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0C0B0A",
-  "theme_color": "#0C0B0A",
+  "display_override": ["standalone", "fullscreen"],
+  "background_color": "#070605",
+  "theme_color": "#070605",
   "orientation": "any",
   "icons": [
     {
-      "src": "./images/hero-banner.jpg",
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/jpeg"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
