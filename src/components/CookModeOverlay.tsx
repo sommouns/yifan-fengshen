@@ -1,0 +1,233 @@
+import React, { useState, useEffect } from 'react'
+import {
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Flame,
+  Timer,
+  Eye,
+  AlertCircle,
+  ListChecks,
+  CheckCircle2,
+} from 'lucide-react'
+import { Dish } from '../types/culinary'
+
+interface CookModeOverlayProps {
+  dish: Dish
+  servings: number
+  onClose: () => void
+  onStartTimer: (id: string, label: string, minutes: number) => void
+}
+
+function scale(amount: number | null, ratio: number): string {
+  if (amount === null) return '适量'
+  const v = amount * ratio
+  return Number.isInteger(v) ? String(v) : v < 10 ? v.toFixed(1).replace(/\.0$/, '') : String(Math.round(v))
+}
+
+export const CookModeOverlay: React.FC<CookModeOverlayProps> = ({
+  dish,
+  servings,
+  onClose,
+  onStartTimer,
+}) => {
+  const [stepIdx, setStepIdx] = useState(0)
+  const [showIngredients, setShowIngredients] = useState(false)
+
+  const currentStep = dish.steps[stepIdx]
+  const total = dish.steps.length
+  const ratio = servings / dish.baseServings
+
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+      if (e.key === 'ArrowRight' && stepIdx < total - 1) setStepIdx((i) => i + 1)
+      if (e.key === 'ArrowLeft' && stepIdx > 0) setStepIdx((i) => i - 1)
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [stepIdx, total, onClose])
+
+  return (
+    <div className="fixed inset-0 z-[60] bg-[#0B0A09] text-[#F5EFE6] flex flex-col">
+      {/* Top Bar */}
+      <div className="px-4 sm:px-8 h-16 border-b border-[#C9A25B]/20 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#C9A25B] text-[#0C0B0A] shrink-0">
+            掌勺模式
+          </span>
+          <h2 className="font-display text-base sm:text-xl font-bold truncate">{dish.name}</h2>
+          <span className="hidden sm:inline text-xs text-[#A69C8E] font-num">({servings}人份)</span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setShowIngredients((s) => !s)}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
+              showIngredients
+                ? 'bg-[#C9A25B] text-[#0C0B0A] border-[#C9A25B]'
+                : 'border-[#C9A25B]/35 text-[#E4C88E] hover:bg-[#C9A25B]/15'
+            }`}
+          >
+            <ListChecks className="w-4 h-4" />
+            <span>速查配料表</span>
+          </button>
+          <button
+            onClick={onClose}
+            className="p-2 rounded-full border border-white/20 hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Progress Bar */}
+      <div className="h-1 bg-[#1D1915]">
+        <div
+          className="h-full bg-gradient-to-r from-[#C9A25B] to-[#D6453A] transition-all duration-300"
+          style={{ width: `${((stepIdx + 1) / total) * 100}%` }}
+        />
+      </div>
+
+      {/* Body */}
+      <div className="flex-1 flex overflow-hidden relative">
+        <div className="flex-1 overflow-y-auto flex items-center justify-center p-6 sm:p-12">
+          <div className="max-w-3xl w-full space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="font-num text-3xl sm:text-4xl font-bold text-[#C9A25B]">
+                  {String(currentStep.stepNumber).padStart(2, '0')}
+                  <span className="text-lg text-[#7D7366]">/{String(total).padStart(2, '0')}</span>
+                </span>
+                <span className="px-3 py-1 rounded-full text-xs border border-[#C9A25B]/40 text-[#E4C88E]">
+                  {currentStep.phase}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm bg-[#B8332A]/20 text-[#F29C95] border border-[#B8332A]/40">
+                  <Flame className="w-4 h-4" />
+                  {currentStep.heatLevel}
+                </span>
+                {currentStep.durationMinutes && (
+                  <button
+                    onClick={() =>
+                      onStartTimer(
+                        `${dish.id}-cook-${currentStep.stepNumber}`,
+                        `${dish.name} · 步骤${currentStep.stepNumber}`,
+                        currentStep.durationMinutes!
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-num font-semibold bg-[#C9A25B] text-[#0C0B0A] hover:bg-[#E4C88E] transition-colors cursor-pointer"
+                  >
+                    <Timer className="w-4 h-4" />
+                    启动 {currentStep.durationMinutes} 分钟计时
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <h3 className="font-display text-2xl sm:text-4xl font-bold leading-snug text-[#F5EFE6]">
+              {currentStep.title}
+            </h3>
+
+            <p className="text-base sm:text-xl text-[#E5DDD1] leading-relaxed sm:leading-[1.9]">
+              {currentStep.instruction}
+            </p>
+
+            <div className="grid sm:grid-cols-2 gap-4 pt-2">
+              <div className="rounded-2xl p-4 bg-[#191612] border border-[#C9A25B]/25 space-y-1.5">
+                <div className="text-xs font-semibold text-[#E4C88E] flex items-center gap-1.5">
+                  <Eye className="w-4 h-4" /> 火候感官判据
+                </div>
+                <p className="text-sm text-[#BFB5A7] leading-relaxed">{currentStep.visualCue}</p>
+              </div>
+              <div className="rounded-2xl p-4 bg-[#1C1211] border border-[#B8332A]/35 space-y-1.5">
+                <div className="text-xs font-semibold text-[#F29C95] flex items-center gap-1.5">
+                  <AlertCircle className="w-4 h-4" /> 主厨关键贴士
+                </div>
+                <p className="text-sm text-[#BFB5A7] leading-relaxed">{currentStep.chefTip}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Ingredients Quick Peek Drawer */}
+        {showIngredients && (
+          <aside className="w-80 sm:w-96 border-l border-[#C9A25B]/20 bg-[#13110E] overflow-y-auto p-5 space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-[#C9A25B]/15">
+              <h4 className="font-display font-bold text-[#E4C88E]">配料克重速查 ({servings}人份)</h4>
+              <button onClick={() => setShowIngredients(false)} className="text-[#7D7366] hover:text-white cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {dish.ingredients.map((grp, idx) => (
+              <div key={idx} className="space-y-2">
+                <div className="text-[11px] font-semibold text-[#C9A25B] uppercase">{grp.category}</div>
+                <ul className="space-y-1.5 text-xs">
+                  {grp.items.map((item, i) => (
+                    <li key={i} className="flex justify-between gap-2 text-[#D5CBC0]">
+                      <span>{item.name}</span>
+                      <span className="font-num text-[#E4C88E] shrink-0">
+                        {scale(item.amount, ratio)}
+                        {item.amount !== null ? ` ${item.unit}` : ''}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </aside>
+        )}
+      </div>
+
+      {/* Bottom Navigation Bar */}
+      <div className="px-4 sm:px-8 py-4 border-t border-[#C9A25B]/20 bg-[#12100E] flex items-center justify-between gap-4">
+        <button
+          disabled={stepIdx === 0}
+          onClick={() => setStepIdx((i) => Math.max(0, i - 1))}
+          className="flex items-center gap-2 px-5 py-3 rounded-xl border border-[#C9A25B]/30 text-sm font-medium disabled:opacity-30 hover:bg-[#C9A25B]/10 transition-all cursor-pointer disabled:cursor-not-allowed"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          <span>上一步</span>
+        </button>
+
+        {/* Step Dots */}
+        <div className="hidden sm:flex items-center gap-2">
+          {dish.steps.map((s, idx) => (
+            <button
+              key={s.stepNumber}
+              onClick={() => setStepIdx(idx)}
+              className={`h-2.5 rounded-full transition-all cursor-pointer ${
+                idx === stepIdx
+                  ? 'w-8 bg-[#C9A25B]'
+                  : idx < stepIdx
+                    ? 'w-2.5 bg-[#C9A25B]/50'
+                    : 'w-2.5 bg-white/15 hover:bg-white/30'
+              }`}
+              title={`步骤 ${idx + 1}: ${s.title}`}
+            />
+          ))}
+        </div>
+
+        {stepIdx < total - 1 ? (
+          <button
+            onClick={() => setStepIdx((i) => Math.min(total - 1, i + 1))}
+            className="flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#C9A25B] to-[#A67E36] text-[#0C0B0A] text-sm font-semibold hover:brightness-110 transition-all cursor-pointer"
+          >
+            <span>下一步</span>
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        ) : (
+          <button
+            onClick={onClose}
+            className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[#B8332A] text-white text-sm font-semibold hover:bg-[#D6453A] transition-all cursor-pointer"
+          >
+            <CheckCircle2 className="w-4 h-4" />
+            <span>大功告成 · 退出掌勺</span>
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}

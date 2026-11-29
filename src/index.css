@@ -1,0 +1,180 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Noto Serif SC", "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-obsidian: #0C0B0A;
+  --color-charcoal: #151311;
+  --color-ember: #1E1A16;
+  --color-gold: #C9A25B;
+  --color-gold-light: #E4C88E;
+  --color-vermilion: #B8332A;
+  --color-vermilion-bright: #D6453A;
+  --color-ivory: #F5EFE6;
+  --color-stone-warm: #A69C8E;
+  --color-parchment: #F7F2E9;
+  --color-ink: #1C1814;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    background-color: #0C0B0A;
+    color: #F5EFE6;
+    overflow-x: hidden;
+  }
+
+  html.light body {
+    background-color: #F6F1E7;
+    color: #1C1814;
+  }
+}
+
+/* Editorial Typography & Surfaces */
+.font-display {
+  font-family: var(--font-serif);
+}
+
+.font-num {
+  font-family: var(--font-mono);
+}
+
+/* Traditional Chinese Red Seal Stamp */
+.seal-stamp {
+  border: 1.5px solid #B8332A;
+  color: #E35D52;
+  background: rgba(184, 51, 42, 0.14);
+  letter-spacing: 0.12em;
+  box-shadow: inset 0 0 0 1px rgba(184, 51, 42, 0.25);
+}
+
+html.light .seal-stamp {
+  color: #A62820;
+  background: rgba(184, 51, 42, 0.08);
+}
+
+/* Gold Seal Stamp */
+.gold-stamp {
+  border: 1.5px solid rgba(201, 162, 91, 0.65);
+  color: #E4C88E;
+  background: rgba(201, 162, 91, 0.14);
+  letter-spacing: 0.1em;
+}
+
+html.light .gold-stamp {
+  color: #8A6522;
+  border-color: rgba(160, 118, 42, 0.55);
+  background: rgba(201, 162, 91, 0.16);
+}
+
+/* Xiangqi Chess Piece Token */
+.chess-piece-red {
+  background: radial-gradient(circle at 35% 30%, #4A1C19 0%, #240D0B 70%, #160706 100%);
+  border: 2px solid #D46155;
+  box-shadow: 0 0 0 2px rgba(212, 97, 85, 0.2), inset 0 0 8px rgba(212, 97, 85, 0.35);
+  color: #F7B5AE;
+}
+
+.chess-piece-black {
+  background: radial-gradient(circle at 35% 30%, #2B2723 0%, #151311 70%, #0A0908 100%);
+  border: 2px solid #C9A25B;
+  box-shadow: 0 0 0 2px rgba(201, 162, 91, 0.18), inset 0 0 8px rgba(201, 162, 91, 0.28);
+  color: #E4C88E;
+}
+
+html.light .chess-piece-red {
+  background: radial-gradient(circle at 35% 30%, #FFF7F5 0%, #F5DDD8 100%);
+  border: 2px solid #B8332A;
+  color: #9E241C;
+}
+
+html.light .chess-piece-black {
+  background: radial-gradient(circle at 35% 30%, #FAF6EE 0%, #E7DFD0 100%);
+  border: 2px solid #3C352C;
+  color: #1F1B17;
+}
+
+/* Subtle Xiangqi Grid Background */
+.xiangqi-bg {
+  background-image:
+    linear-gradient(to right, rgba(201, 162, 91, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(201, 162, 91, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+html.light .xiangqi-bg {
+  background-image:
+    linear-gradient(to right, rgba(138, 101, 34, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(138, 101, 34, 0.065) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(201, 162, 91, 0.28);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(201, 162, 91, 0.5);
+}
+
+/* Theme utility classes */
+.surface-card {
+  background: rgba(24, 21, 18, 0.85);
+  border: 1px solid rgba(201, 162, 91, 0.16);
+}
+html.light .surface-card {
+  background: rgba(255, 252, 246, 0.92);
+  border: 1px solid rgba(138, 101, 34, 0.18);
+  box-shadow: 0 4px 20px rgba(28, 24, 20, 0.05);
+}
+
+.surface-elevated {
+  background: #171411;
+  border: 1px solid rgba(201, 162, 91, 0.22);
+}
+html.light .surface-elevated {
+  background: #FFFDF9;
+  border: 1px solid rgba(138, 101, 34, 0.22);
+}
+
+.text-primary {
+  color: #F5EFE6;
+}
+html.light .text-primary {
+  color: #1C1814;
+}
+
+.text-secondary {
+  color: #AEA394;
+}
+html.light .text-secondary {
+  color: #5C5246;
+}
+
+.text-muted {
+  color: #7D7366;
+}
+html.light .text-muted {
+  color: #857A6D;
+}
+
+@keyframes pulseSoft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+.animate-pulse-soft {
+  animation: pulseSoft 2.4s ease-in-out infinite;
+}
