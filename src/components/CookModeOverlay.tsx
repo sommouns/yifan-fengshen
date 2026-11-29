@@ -89,64 +89,87 @@ export const CookModeOverlay: React.FC<CookModeOverlayProps> = ({
         />
       </div>
 
-      {/* Body */}
+      {/* Body (Foldable Inner-Screen Stand Split >=680px: Left = Photo/Heat/Timer/Cue, Right = Large Step & Tip) */}
       <div className="flex-1 flex overflow-hidden relative">
-        <div className="flex-1 overflow-y-auto flex items-center justify-center p-6 sm:p-12">
-          <div className="max-w-3xl w-full space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span className="font-num text-3xl sm:text-4xl font-bold text-[#C9A25B]">
-                  {String(currentStep.stepNumber).padStart(2, '0')}
-                  <span className="text-lg text-[#7D7366]">/{String(total).padStart(2, '0')}</span>
-                </span>
-                <span className="px-3 py-1 rounded-full text-xs border border-[#C9A25B]/40 text-[#E4C88E]">
-                  {currentStep.phase}
-                </span>
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 min-[680px]:p-8 lg:p-12 flex items-start min-[680px]:items-center justify-center">
+          <div className="max-w-5xl w-full grid grid-cols-1 min-[680px]:grid-cols-12 gap-5 min-[680px]:gap-8 items-start">
+            {/* Left Foldable Half: Visual Reference + Step Counter + Heat + Timer */}
+            <div className="min-[680px]:col-span-5 space-y-4">
+              <div className="hidden min-[680px]:block relative aspect-[16/10] rounded-2xl overflow-hidden border border-[#C9A25B]/25 bg-[#161310]">
+                <img
+                  src={dish.image}
+                  alt={dish.name}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] bg-[#0C0B0A]/80 border border-[#C9A25B]/40 text-[#E4C88E]">
+                    {currentStep.phase}
+                  </span>
+                  <span className="font-num text-sm font-bold text-[#E4C88E]">
+                    步骤 {currentStep.stepNumber}/{total}
+                  </span>
+                </div>
               </div>
 
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5">
+                  <span className="font-num text-3xl sm:text-4xl font-bold text-[#C9A25B]">
+                    {String(currentStep.stepNumber).padStart(2, '0')}
+                    <span className="text-lg text-[#7D7366]">/{String(total).padStart(2, '0')}</span>
+                  </span>
+                  <span className="min-[680px]:hidden px-3 py-1 rounded-full text-xs border border-[#C9A25B]/40 text-[#E4C88E]">
+                    {currentStep.phase}
+                  </span>
+                </div>
+
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm bg-[#B8332A]/20 text-[#F29C95] border border-[#B8332A]/40">
-                  <Flame className="w-4 h-4" />
+                  <Flame className="w-4 h-4 shrink-0" />
                   {currentStep.heatLevel}
                 </span>
-                {currentStep.durationMinutes && (
-                  <button
-                    onClick={() =>
-                      onStartTimer(
-                        `${dish.id}-cook-${currentStep.stepNumber}`,
-                        `${dish.name} · 步骤${currentStep.stepNumber}`,
-                        currentStep.durationMinutes!
-                      )
-                    }
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-num font-semibold bg-[#C9A25B] text-[#0C0B0A] hover:bg-[#E4C88E] transition-colors cursor-pointer"
-                  >
-                    <Timer className="w-4 h-4" />
-                    启动 {currentStep.durationMinutes} 分钟计时
-                  </button>
-                )}
               </div>
-            </div>
 
-            <h3 className="font-display text-2xl sm:text-4xl font-bold leading-snug text-[#F5EFE6]">
-              {currentStep.title}
-            </h3>
+              {currentStep.durationMinutes && (
+                <button
+                  onClick={() =>
+                    onStartTimer(
+                      `${dish.id}-cook-${currentStep.stepNumber}`,
+                      `${dish.name} · 步骤${currentStep.stepNumber}`,
+                      currentStep.durationMinutes!
+                    )
+                  }
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-num font-semibold bg-[#C9A25B] text-[#0C0B0A] hover:bg-[#E4C88E] transition-colors cursor-pointer shadow-lg shadow-[#C9A25B]/20"
+                >
+                  <Timer className="w-4 h-4" />
+                  启动 {currentStep.durationMinutes} 分钟步骤倒计时
+                </button>
+              )}
 
-            <p className="text-base sm:text-xl text-[#E5DDD1] leading-relaxed sm:leading-[1.9]">
-              {currentStep.instruction}
-            </p>
-
-            <div className="grid sm:grid-cols-2 gap-4 pt-2">
               <div className="rounded-2xl p-4 bg-[#191612] border border-[#C9A25B]/25 space-y-1.5">
                 <div className="text-xs font-semibold text-[#E4C88E] flex items-center gap-1.5">
                   <Eye className="w-4 h-4" /> 火候感官判据
                 </div>
                 <p className="text-sm text-[#BFB5A7] leading-relaxed">{currentStep.visualCue}</p>
               </div>
-              <div className="rounded-2xl p-4 bg-[#1C1211] border border-[#B8332A]/35 space-y-1.5">
+            </div>
+
+            {/* Right Foldable Half: Large Step Instruction + Chef Tip */}
+            <div className="min-[680px]:col-span-7 space-y-5">
+              <h3 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold leading-snug text-[#F5EFE6]">
+                {currentStep.title}
+              </h3>
+
+              <p className="text-base sm:text-lg lg:text-xl text-[#E5DDD1] leading-relaxed lg:leading-[1.9]">
+                {currentStep.instruction}
+              </p>
+
+              <div className="rounded-2xl p-4 sm:p-5 bg-[#1C1211] border border-[#B8332A]/35 space-y-1.5">
                 <div className="text-xs font-semibold text-[#F29C95] flex items-center gap-1.5">
-                  <AlertCircle className="w-4 h-4" /> 主厨关键贴士
+                  <AlertCircle className="w-4 h-4" /> 主厨关键避坑贴士
                 </div>
-                <p className="text-sm text-[#BFB5A7] leading-relaxed">{currentStep.chefTip}</p>
+                <p className="text-sm sm:text-base text-[#D3C7B8] leading-relaxed">
+                  {currentStep.chefTip}
+                </p>
               </div>
             </div>
           </div>
@@ -182,7 +205,7 @@ export const CookModeOverlay: React.FC<CookModeOverlayProps> = ({
       </div>
 
       {/* Bottom Navigation Bar */}
-      <div className="px-4 sm:px-8 py-4 border-t border-[#C9A25B]/20 bg-[#12100E] flex items-center justify-between gap-4">
+      <div className="px-4 sm:px-8 pt-3.5 pb-safe border-t border-[#C9A25B]/20 bg-[#12100E] flex items-center justify-between gap-4">
         <button
           disabled={stepIdx === 0}
           onClick={() => setStepIdx((i) => Math.max(0, i - 1))}

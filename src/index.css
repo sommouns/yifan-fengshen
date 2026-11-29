@@ -178,3 +178,43 @@ html.light .text-muted {
 .animate-pulse-soft {
   animation: pulseSoft 2.4s ease-in-out infinite;
 }
+
+/* Mobile & Foldable Inner-Screen Ergonomics */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Prevent iOS tap highlight flash & smooth touch scrolling */
+button, a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Foldable inner screen (680px-1023px square-ish viewports & dual-segment foldables):
+   keep a clean crease-safe center gutter so content never straddles the fold hinge */
+@media (min-width: 680px) {
+  .fold-spread-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 1.75rem;
+    align-items: start;
+  }
+}
+
+@media (horizontal-viewport-segments: 2) {
+  .fold-spread-grid {
+    grid-template-columns: env(viewport-segment-width 0 0) 1fr;
+    column-gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0) + 1.5rem);
+  }
+}

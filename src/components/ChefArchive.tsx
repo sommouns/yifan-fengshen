@@ -81,8 +81,8 @@ export const ChefArchive: React.FC<ChefArchiveProps> = ({
         </div>
       </div>
 
-      {/* Chef Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {/* Chef Cards Grid (2 crease-safe columns on Foldable >=680px, 3 on Desktop) */}
+      <div className="grid grid-cols-1 min-[680px]:grid-cols-2 lg:grid-cols-3 gap-5 min-[680px]:gap-7 lg:gap-5">
         {filteredChefs.map((chef) => {
           const dishes = getDishesByChef(chef.id)
           const isMaster = chef.faction === '大厨'

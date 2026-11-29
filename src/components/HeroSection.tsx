@@ -32,32 +32,33 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <div className="absolute inset-0 xiangqi-bg opacity-65" />
       </div>
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-10 sm:pb-14">
-        <div className="grid lg:grid-cols-12 gap-8 items-end">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-5 lg:px-8 pt-6 pb-6 min-[680px]:pt-9 min-[680px]:pb-10 lg:pt-14 lg:pb-14">
+        {/* Foldable inner screen (>=680px) uses a balanced 2-half grid with crease-safe gap */}
+        <div className="grid min-[680px]:grid-cols-12 gap-5 min-[680px]:gap-7 lg:gap-8 items-center lg:items-end">
           {/* Left Editorial Masthead */}
-          <div className="lg:col-span-7 space-y-5">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium seal-stamp">
+          <div className="min-[680px]:col-span-6 lg:col-span-7 space-y-3.5 min-[680px]:space-y-4 lg:space-y-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-medium seal-stamp">
                 <Flame className="w-3.5 h-3.5" />
                 一饭封神 · 一二季典藏全书
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs gold-stamp">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs gold-stamp">
                 <Sparkles className="w-3.5 h-3.5" />
                 节目正片实拍原图 × 即梦AI 复刻大片
               </span>
             </div>
 
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.4rem] font-bold leading-[1.15] tracking-wide text-primary">
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-[3.4rem] font-bold leading-[1.15] tracking-wide text-primary">
               百厨对弈，
               <span className="bg-gradient-to-r from-[#E4C88E] via-[#C9A25B] to-[#D6453A] bg-clip-text text-transparent">
                 一饭封神
               </span>
-              <span className="block text-xl sm:text-2xl font-normal text-secondary mt-2 tracking-wider">
+              <span className="block text-base sm:text-lg lg:text-2xl font-normal text-secondary mt-1.5 tracking-wider">
                 一期入局 · 二期对决 · 巅峰总决赛 精细复刻食谱典藏馆
               </span>
             </h1>
 
-            <p className="text-sm sm:text-base text-secondary max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm lg:text-base text-secondary max-w-2xl leading-relaxed line-clamp-3 min-[680px]:line-clamp-none">
               完整收录《一饭封神》第一季（2025）与第二季（2026）中从
               <strong className="text-primary font-medium"> 第1期入局战</strong>、
               <strong className="text-primary font-medium">第2期巅峰对决</strong>到
@@ -72,38 +73,38 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               位大小厨师档案。每道菜均配备精准克重换算、火候控温判据、评审原声点评、家用厨房平替方案与沉浸式掌勺计时器。
             </p>
 
-            {/* Quick Stage Launch Pills */}
-            <div className="flex flex-wrap gap-2.5 pt-1">
+            {/* Quick Stage Launch Pills (horizontal rail on narrow mobile, wrapped on foldable/desktop) */}
+            <div className="flex min-[680px]:flex-wrap gap-2 pt-0.5 overflow-x-auto no-scrollbar -mx-1 px-1 pb-1">
               <button
                 onClick={() => onQuickFilter({ season: 1, episode: '第1期 · 入局战' })}
-                className="px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#C9A25B] text-[#0C0B0A] hover:bg-[#E4C88E] transition-all shadow-lg shadow-[#C9A25B]/20 cursor-pointer flex items-center gap-1.5"
+                className="shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#C9A25B] text-[#0C0B0A] hover:bg-[#E4C88E] transition-all shadow-lg shadow-[#C9A25B]/20 cursor-pointer flex items-center gap-1"
               >
-                <span>第一季 · 第1期入局战</span>
-                <ArrowDownRight className="w-4 h-4" />
+                <span>第一季 · 入局战</span>
+                <ArrowDownRight className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={() => onQuickFilter({ season: 1, episode: '第2期 · 对决战' })}
-                className="px-4 py-2 rounded-full text-xs sm:text-sm font-medium border border-[#C9A25B]/40 text-primary hover:bg-[#C9A25B]/15 transition-all cursor-pointer"
+                className="shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium border border-[#C9A25B]/40 text-primary hover:bg-[#C9A25B]/15 transition-all cursor-pointer"
               >
-                第一季 · 第2期 1V1对决
+                第一季 · 1V1对决
               </button>
               <button
                 onClick={() => onQuickFilter({ season: 2, episode: 'all' })}
-                className="px-4 py-2 rounded-full text-xs sm:text-sm font-medium border border-[#B8332A]/50 bg-[#B8332A]/12 text-[#F29C95] [.light_&]:text-[#A62820] hover:bg-[#B8332A]/25 transition-all cursor-pointer"
+                className="shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium border border-[#B8332A]/50 bg-[#B8332A]/12 text-[#F29C95] [.light_&]:text-[#A62820] hover:bg-[#B8332A]/25 transition-all cursor-pointer"
               >
-                第二季（2026）全收录
+                第二季全收录
               </button>
               <button
                 onClick={() => onQuickFilter({ season: 'all', episode: '总决赛 · 封神之夜' })}
-                className="px-4 py-2 rounded-full text-xs sm:text-sm font-medium border border-[#C9A25B]/25 text-secondary hover:text-primary hover:border-[#C9A25B]/50 transition-all cursor-pointer"
+                className="shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium border border-[#C9A25B]/25 text-secondary hover:text-primary hover:border-[#C9A25B]/50 transition-all cursor-pointer"
               >
-                总决赛夺冠封神作
+                总决赛封神作
               </button>
             </div>
           </div>
 
           {/* Right: Dual Season Champion Spotlight Cards */}
-          <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5">
+          <div className="min-[680px]:col-span-6 lg:col-span-5 grid grid-cols-1 gap-3">
             {/* S1 Champion Card */}
             <button
               onClick={() => onOpenDish('s1-17')}

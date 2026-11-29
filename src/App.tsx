@@ -186,8 +186,8 @@ export default function App() {
         )}
       </main>
 
-      {/* Editorial Footer */}
-      <footer className="border-t border-[#C9A25B]/15 py-10 px-4 sm:px-6 lg:px-8 mt-12">
+      {/* Editorial Footer (extra bottom padding on <680px mobile for Bottom Tab Bar) */}
+      <footer className="border-t border-[#C9A25B]/15 pt-10 pb-24 min-[680px]:pb-10 px-4 sm:px-6 lg:px-8 mt-12">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
           <div className="flex items-center gap-3">
             <span className="w-7 h-7 rounded-full chess-piece-red flex items-center justify-center font-display text-xs font-bold">
@@ -254,11 +254,11 @@ export default function App() {
         onClearAll={() => setShoppingItems([])}
       />
 
-      {/* Floating Multi-Timer Dock (lifted above bottom bar in Cook Mode so it never occludes controls) */}
+      {/* Floating Multi-Timer Dock (lifted above bottom tab bar on mobile & above controls in Cook Mode) */}
       {timers.length > 0 && (
         <div
           className={`fixed right-4 z-[70] flex flex-col gap-2 max-w-xs w-[calc(100vw-2rem)] sm:w-full ${
-            cookSession ? 'bottom-24' : 'bottom-4'
+            cookSession ? 'bottom-24' : 'bottom-20 min-[680px]:bottom-4'
           }`}
         >
           {timers.map((timer) => (

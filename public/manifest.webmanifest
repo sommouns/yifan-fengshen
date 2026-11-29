@@ -1,0 +1,17 @@
+{
+  "name": "一饭封神 · 封神食谱典藏馆",
+  "short_name": "一饭封神",
+  "description": "《一饭封神》第一季与第二季 80 道全收录精细复刻食谱、49 位大小厨档案与沉浸式掌勺计时器",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0C0B0A",
+  "theme_color": "#0C0B0A",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./images/hero-banner.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

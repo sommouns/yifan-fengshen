@@ -55,8 +55,8 @@ export const DuelsView: React.FC<DuelsViewProps> = ({ duels, onOpenDish }) => {
                 </div>
               </div>
 
-              {/* Side-by-Side VS Cards */}
-              <div className="grid md:grid-cols-11 gap-4 items-stretch">
+              {/* Side-by-Side VS Cards (Foldable >=680px places Red on left screen half, VS on hinge, Black on right half!) */}
+              <div className="grid min-[680px]:grid-cols-11 gap-4 items-stretch">
                 {[
                   { dish: redDish, chef: redChef, side: '红方', isRed: true },
                   { dish: blackDish, chef: blackChef, side: '黑方', isRed: false },
@@ -65,15 +65,15 @@ export const DuelsView: React.FC<DuelsViewProps> = ({ duels, onOpenDish }) => {
                   return (
                     <React.Fragment key={entry.dish.id}>
                       {idx === 1 && (
-                        <div className="md:col-span-1 flex items-center justify-center py-2">
-                          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#B8332A] to-[#C9A25B] text-white font-display font-bold text-lg flex items-center justify-center shadow-lg">
+                        <div className="min-[680px]:col-span-1 flex items-center justify-center py-2">
+                          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-[#B8332A] to-[#C9A25B] text-white font-display font-bold text-base sm:text-lg flex items-center justify-center shadow-lg">
                             VS
                           </div>
                         </div>
                       )}
                       <button
                         onClick={() => onOpenDish(entry.dish.id)}
-                        className={`md:col-span-5 group text-left rounded-2xl overflow-hidden border transition-all flex flex-col cursor-pointer ${
+                        className={`min-[680px]:col-span-5 group text-left rounded-2xl overflow-hidden border transition-all flex flex-col cursor-pointer ${
                           isWinner
                             ? 'border-[#C9A25B]/70 bg-[#C9A25B]/8 shadow-lg shadow-[#C9A25B]/10'
                             : 'border-[#C9A25B]/20 bg-[#0E0C0A]/40 [.light_&]:bg-[#F5EFE6]/70 hover:border-[#C9A25B]/45'

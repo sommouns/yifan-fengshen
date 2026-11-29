@@ -142,8 +142,8 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({
 
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto">
-          {/* Editorial Hero Image */}
-          <div className="relative h-64 sm:h-80 md:h-96 bg-[#14110E]">
+          {/* Editorial Hero Image (balanced height for mobile & square foldable inner screens) */}
+          <div className="relative h-56 min-[680px]:h-64 lg:h-80 bg-[#14110E]">
             <img
               src={activeHeroImage}
               alt={dish.name}
@@ -274,7 +274,7 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({
                 </button>
               )}
 
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="hidden min-[680px]:flex flex-wrap items-center gap-2.5">
                 <button
                   onClick={handleAddShopping}
                   className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-[#C9A25B]/45 bg-[#C9A25B]/10 hover:bg-[#C9A25B]/20 text-[#E4C88E] [.light_&]:text-[#8A6522] transition-all cursor-pointer"
@@ -327,9 +327,9 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({
               </div>
             </div>
 
-            {/* Dish Story & Flavor Profile */}
-            <div className="grid lg:grid-cols-12 gap-5">
-              <div className="lg:col-span-7 surface-card rounded-2xl p-5 space-y-3">
+            {/* Dish Story & Flavor Profile (2-pane on Foldable >=680px & Desktop) */}
+            <div className="grid min-[680px]:grid-cols-12 gap-5 min-[680px]:gap-7">
+              <div className="min-[680px]:col-span-6 lg:col-span-7 surface-card rounded-2xl p-4 sm:p-5 space-y-3">
                 <h3 className="font-display text-base font-bold text-[#E4C88E] [.light_&]:text-[#8A6522] flex items-center gap-2">
                   <Sparkles className="w-4 h-4" />
                   赛场典故与风味逻辑
@@ -337,7 +337,7 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({
                 <p className="text-sm text-secondary leading-relaxed">{dish.story}</p>
               </div>
 
-              <div className="lg:col-span-5 surface-card rounded-2xl p-5 space-y-3">
+              <div className="min-[680px]:col-span-6 lg:col-span-5 surface-card rounded-2xl p-4 sm:p-5 space-y-3">
                 <h3 className="font-display text-base font-bold text-[#E4C88E] [.light_&]:text-[#8A6522]">
                   五味平衡图谱 (Balance)
                 </h3>
@@ -391,97 +391,98 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({
               </div>
             </div>
 
-            {/* Ingredients with Dynamic Serving Scaler */}
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h3 className="font-display text-xl font-bold text-primary">
-                    精准克重配料表
-                  </h3>
-                  <p className="text-xs text-muted mt-0.5">
-                    点击食材可实时勾选备料状态 · 切换份量自动精确换算克重
-                  </p>
+            {/* Foldable Book-Spread Layout (>=680px): Left Page = Ingredients, Right Page = Steps */}
+            <div className="fold-spread-grid space-y-8 min-[680px]:space-y-0">
+              {/* Ingredients with Dynamic Serving Scaler */}
+              <div className="space-y-4 min-[680px]:sticky min-[680px]:top-4">
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
+                  <div>
+                    <h3 className="font-display text-lg sm:text-xl font-bold text-primary">
+                      精准克重配料表
+                    </h3>
+                    <p className="text-xs text-muted mt-0.5">
+                      点击食材勾选备料 · 切换份量自动换算
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-1 bg-[#0E0C0A]/70 [.light_&]:bg-[#EAE2D3] p-1 rounded-xl border border-[#C9A25B]/25">
+                    {[1, 2, 4, 6].map((n) => (
+                      <button
+                        key={n}
+                        onClick={() => setServings(n)}
+                        className={`px-2.5 py-1 rounded-lg text-xs font-num font-medium transition-all cursor-pointer ${
+                          servings === n
+                            ? 'bg-[#C9A25B] text-[#0C0B0A]'
+                            : 'text-secondary hover:text-primary'
+                        }`}
+                      >
+                        {n}人
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 bg-[#0E0C0A]/70 [.light_&]:bg-[#EAE2D3] p-1 rounded-xl border border-[#C9A25B]/25">
-                  <span className="text-xs text-muted px-2">份量换算：</span>
-                  {[1, 2, 4, 6].map((n) => (
-                    <button
-                      key={n}
-                      onClick={() => setServings(n)}
-                      className={`px-3 py-1 rounded-lg text-xs font-num font-medium transition-all cursor-pointer ${
-                        servings === n
-                          ? 'bg-[#C9A25B] text-[#0C0B0A]'
-                          : 'text-secondary hover:text-primary'
-                      }`}
-                    >
-                      {n}人份
-                    </button>
+                <div className="grid grid-cols-1 gap-3.5">
+                  {dish.ingredients.map((group, gIdx) => (
+                    <div key={gIdx} className="surface-card rounded-2xl p-4 space-y-2.5">
+                      <h4 className="text-xs font-semibold tracking-wider uppercase text-[#C9A25B] [.light_&]:text-[#8A6522] pb-2 border-b border-[#C9A25B]/15">
+                        {group.category}
+                      </h4>
+                      <ul className="space-y-2">
+                        {group.items.map((item, iIdx) => {
+                          const key = `${gIdx}-${iIdx}`
+                          const checked = !!checkedIngredients[key]
+                          return (
+                            <li key={key}>
+                              <button
+                                onClick={() => toggleIngredient(key)}
+                                className="w-full flex items-start justify-between gap-3 text-left py-1 rounded-lg hover:bg-[#C9A25B]/8 px-1.5 -mx-1.5 transition-colors cursor-pointer"
+                              >
+                                <div className="flex items-start gap-2.5 min-w-0">
+                                  {checked ? (
+                                    <CheckCircle2 className="w-4 h-4 text-[#C9A25B] shrink-0 mt-0.5" />
+                                  ) : (
+                                    <Circle className="w-4 h-4 text-muted shrink-0 mt-0.5" />
+                                  )}
+                                  <div className="min-w-0">
+                                    <span
+                                      className={`text-sm ${
+                                        checked ? 'line-through text-muted' : 'text-primary'
+                                      }`}
+                                    >
+                                      {item.name}
+                                    </span>
+                                    {item.note && (
+                                      <p className="text-[11px] text-muted mt-0.5">{item.note}</p>
+                                    )}
+                                  </div>
+                                </div>
+                                <span className="font-num text-xs sm:text-sm font-semibold text-[#E4C88E] [.light_&]:text-[#8A6522] shrink-0">
+                                  {formatScaledAmount(item.amount, ratio)}
+                                  {item.amount !== null ? ` ${item.unit}` : ''}
+                                </span>
+                              </button>
+                            </li>
+                          )
+                        })}
+                      </ul>
+                    </div>
                   ))}
                 </div>
               </div>
 
-              <div className="grid md:grid-cols-2 gap-4">
-                {dish.ingredients.map((group, gIdx) => (
-                  <div key={gIdx} className="surface-card rounded-2xl p-4 sm:p-5 space-y-3">
-                    <h4 className="text-xs font-semibold tracking-wider uppercase text-[#C9A25B] [.light_&]:text-[#8A6522] pb-2 border-b border-[#C9A25B]/15">
-                      {group.category}
-                    </h4>
-                    <ul className="space-y-2">
-                      {group.items.map((item, iIdx) => {
-                        const key = `${gIdx}-${iIdx}`
-                        const checked = !!checkedIngredients[key]
-                        return (
-                          <li key={key}>
-                            <button
-                              onClick={() => toggleIngredient(key)}
-                              className="w-full flex items-start justify-between gap-3 text-left py-1 rounded-lg hover:bg-[#C9A25B]/8 px-1.5 -mx-1.5 transition-colors cursor-pointer"
-                            >
-                              <div className="flex items-start gap-2.5 min-w-0">
-                                {checked ? (
-                                  <CheckCircle2 className="w-4 h-4 text-[#C9A25B] shrink-0 mt-0.5" />
-                                ) : (
-                                  <Circle className="w-4 h-4 text-muted shrink-0 mt-0.5" />
-                                )}
-                                <div className="min-w-0">
-                                  <span
-                                    className={`text-sm ${
-                                      checked ? 'line-through text-muted' : 'text-primary'
-                                    }`}
-                                  >
-                                    {item.name}
-                                  </span>
-                                  {item.note && (
-                                    <p className="text-[11px] text-muted mt-0.5">{item.note}</p>
-                                  )}
-                                </div>
-                              </div>
-                              <span className="font-num text-xs sm:text-sm font-semibold text-[#E4C88E] [.light_&]:text-[#8A6522] shrink-0">
-                                {formatScaledAmount(item.amount, ratio)}
-                                {item.amount !== null ? ` ${item.unit}` : ''}
-                              </span>
-                            </button>
-                          </li>
-                        )
-                      })}
-                    </ul>
+              {/* Step-by-Step Chef Protocol */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-display text-lg sm:text-xl font-bold text-primary">
+                      保姆级复刻工艺详录
+                    </h3>
+                    <p className="text-xs text-muted mt-0.5">
+                      精确标注火候、感官判据与避坑核心 · 点击时长即刻倒计时
+                    </p>
                   </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Step-by-Step Chef Protocol */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <h3 className="font-display text-xl font-bold text-primary">
-                    保姆级复刻工艺详录
-                  </h3>
-                  <p className="text-xs text-muted mt-0.5">
-                    精确标注每一步火候温度、视觉香气判据与主厨避坑核心 · 点击时长可直接启动倒计时
-                  </p>
                 </div>
-              </div>
 
               <div className="space-y-4">
                 {dish.steps.map((step) => (
@@ -551,6 +552,7 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({
                   </div>
                 ))}
               </div>
+              </div>
             </div>
 
             {/* Home Kitchen Adaptation & Plating Guide */}
@@ -581,6 +583,24 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Sticky Mobile Action Bar (<680px portrait phones for effortless thumb reach) */}
+        <div className="min-[680px]:hidden shrink-0 px-4 pt-2.5 pb-safe border-t border-[#C9A25B]/20 bg-[#171411]/96 [.light_&]:bg-[#FFFDF9]/96 backdrop-blur-xl flex items-center gap-2.5">
+          <button
+            onClick={handleAddShopping}
+            className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-medium border border-[#C9A25B]/45 bg-[#C9A25B]/10 text-[#E4C88E] [.light_&]:text-[#8A6522] cursor-pointer"
+          >
+            {addedToast ? <Check className="w-4 h-4 text-emerald-400" /> : <ShoppingBasket className="w-4 h-4" />}
+            <span>{addedToast ? '已加入清单' : `加清单 (${servings}人)`}</span>
+          </button>
+          <button
+            onClick={() => onStartCookMode(dish, servings)}
+            className="flex-[1.35] flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl text-xs font-semibold bg-gradient-to-r from-[#C9A25B] to-[#A67E36] text-[#0C0B0A] shadow-lg shadow-[#C9A25B]/25 cursor-pointer"
+          >
+            <Play className="w-4 h-4 fill-current" />
+            <span>进入掌勺模式</span>
+          </button>
         </div>
       </div>
     </div>
